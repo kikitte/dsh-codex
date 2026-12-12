@@ -1,5 +1,54 @@
 # VERIFICATION
 
+## DSH 0.3.0-rc.1 compatibility — 2026-12-12
+
+Compared the plugin with the `dsh-v0.3.0-rc.1` source tag and ran the packed
+build against the matching npm CLI. The manifest now requires **0.3.0-rc.1**
+instead of relying on the old **0.2.2-rc.3** peer check. Cordis is **4.2.0**
+in development and **~4.2.0** on the host. The credentials SDK now needs
+`dsh-launch-environment`; authorization no longer needs `dsh-llm`.
+
+Upgrade guides reviewed from `v0.2.2-rc.3` through `v0.3.0-alpha.1`:
+
+- `node-24-22-3`, `react-19-client-runtime`, `client-packages-dynamic-plugins`
+  and `settings-section-plugins-page`: updated the Node requirement, compiled
+  and rendered against React 19.3, and switched to the dynamic primitives
+  `/client` export. The section depends on its owner, `ui-settings-general`,
+  rather than the Models page. React and the primitives remain external.
+- Loader entry validation, bundle row selection, synced client configuration,
+  list item roots, Models Remote and pi-ai catalog changes required no wire or
+  route migration. The plugin uses a relative entry, no synced fields, no
+  direct-child slot selectors and no model IDs. The Models directory still
+  uses `llm/listConfigurableProviders`. Other guides cover unrelated services,
+  tools, session data, and UI slots that this plugin does not consume.
+- Checked the release's `llm-pi-ai` login adapter and authorization types:
+  `llm-pi-ai/openai-codex` and `oauth` are unchanged. A prompt's own abort
+  signal now retires only that prompt, without reporting a human refusal.
+
+Verification on Node **24.22.3** and pnpm **12.28.0**:
+
+- Frozen offline install, `pnpm peers check`, `npm run check` and `npm test`
+  passed (51 tests). The build checks require the shared React runtime,
+  JSX runtime and UI primitives instead of accepting private bundled copies.
+- `stage-verify --startup-only` passed against disposable `isolated` and
+  `hoisted` profiles with `autoInstallPeers: false`. The expected missing-peer
+  notice during tarball installation reflects the host supplying the peers.
+  With `--browser`, Chromium 147 also verified section registration, Remote
+  mounting, the signed-out state and the enabled sign-in button.
+
+To repeat without using a personal profile, create an empty `cordis.patch.yml`
+and a `pnpm-workspace.yaml` with `autoInstallPeers: false` and the desired
+`nodeLinker` under `<fixture-home>/profiles/fixture/`. The script adds the
+keyless route in its temporary copy. Omit `--browser` for host checks only.
+
+```sh
+DSH_HOME=<fixture-home> node scripts/stage-verify.mjs \
+  --dsh <dsh-install-dir>/lib/bin.js --source fixture --startup-only --browser
+```
+
+No real ChatGPT authorization, model request or Desktop UI test was performed.
+Results below are historical.
+
 ## DSH 0.2.2-rc.3 compatibility — 2026-11-14
 
 - Updated the DSH host peers and pinned development SDKs to **0.2.2-rc.3**;

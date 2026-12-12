@@ -24,7 +24,7 @@
  *
  * @module dsh-codex-oauth/service
  */
-import { AuthorizationDeclinedError, type AuthorizationService } from '@deepseek-ai/dsh-authorization'
+import { AuthorizationDeclinedError, type AuthorizationInteraction, type AuthorizationService } from '@deepseek-ai/dsh-authorization'
 import type { CredentialProvider } from '@deepseek-ai/dsh-credentials'
 import { Remote, TypertRemoteService } from '@deepseek-ai/dsh-typert-protocol'
 import type { Context } from '@deepseek-ai/cordis'
@@ -45,9 +45,9 @@ export type {
 } from './wire.ts'
 
 /**
- * A prompt the flow is waiting on, plus the two ways it can settle.
+ * A prompt the flow is waiting on, plus the ways it can settle.
  *
- * Both are idempotent: a question is answered at most once, and a prompt that
+ * These are idempotent: a question is answered at most once, and a prompt that
  * arrives while the flow is already settling cannot resolve twice. The flow
  * races a typed answer against a browser callback, so a losing prompt is the
  * normal case rather than an error path.
@@ -56,6 +56,7 @@ interface PendingPrompt {
   readonly view: PromptView
   answer(value: string): void
   decline(): void
+  withdraw(): void
 }
 
 /** The mutable half of one attempt: what the panel reads and what it answers. */
@@ -208,8 +209,8 @@ export class CodexAuthService extends TypertRemoteService {
     const attempt: Attempt = { phase: 'running', notice: null, prompt: null, error: null }
     this.state.attempt = attempt
 
-    const interaction = {
-      notify: (notice: { message?: unknown; url?: unknown; code?: unknown }) => {
+    const interaction: AuthorizationInteraction = {
+      notify: (notice) => {
         // The seam's vocabulary: a device-code notice carries where to go and
         // what to type there together, so the two can never drift apart.
         attempt.notice = {
@@ -218,36 +219,39 @@ export class CodexAuthService extends TypertRemoteService {
           code: textOf(notice.code),
         }
       },
-      prompt: (prompt: PromptShape) => new Promise<string>((resolve, reject) => {
-        let settled = false
-        const withdraw = (): void => {
-          if (attempt.prompt === pending) attempt.prompt = null
+      prompt: (prompt) => new Promise<string>((resolve, reject) => {
+        const finish = (): boolean => {
+          if (attempt.prompt !== pending) return false
+          attempt.prompt = null
+          prompt.signal?.removeEventListener('abort', pending.withdraw)
+          return true
         }
         const pending: PendingPrompt = {
           view: promptView(prompt),
           answer: (value) => {
-            if (settled) return
-            settled = true
-            withdraw()
-            resolve(value)
+            if (finish()) resolve(value)
           },
           decline: () => {
-            if (settled) return
-            settled = true
-            withdraw()
-            reject(new AuthorizationDeclinedError('the user cancelled the sign-in'))
+            if (finish()) reject(new AuthorizationDeclinedError('the user cancelled the sign-in'))
+          },
+          // A browser callback can retire the manual question without the
+          // user declining. DSH treats a decline as cancellation of the flow.
+          withdraw: () => {
+            if (finish()) reject(new DOMException('Prompt withdrawn', 'AbortError'))
           },
         }
         // A second question while one is open would strand the first, which is
         // the seam's contract to prevent and this line's to survive.
-        attempt.prompt?.decline()
+        attempt.prompt?.withdraw()
         attempt.prompt = pending
+        if (prompt.signal?.aborted) pending.withdraw()
+        else prompt.signal?.addEventListener('abort', pending.withdraw, { once: true })
       }),
     }
 
     void authorization.begin({ key: FLOW_KEY, method: LOGIN_METHOD, interaction }).then(
       (outcome) => {
-        attempt.prompt?.decline()
+        attempt.prompt?.withdraw()
         attempt.notice = null
         attempt.phase = outcome.status === 'authorized' ? 'authorized' : 'cancelled'
         // A route the user has just added or removed is exactly the kind of
@@ -255,7 +259,7 @@ export class CodexAuthService extends TypertRemoteService {
         this.route.invalidate()
       },
       (error: unknown) => {
-        attempt.prompt?.decline()
+        attempt.prompt?.withdraw()
         attempt.notice = null
         attempt.phase = 'failed'
         attempt.error = messageOf(error)

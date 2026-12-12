@@ -21,9 +21,8 @@
  *
  * One host-contract fact this file still depends on:
  *
- * - The page's module table — not a package this bundle could depend on — is
- *   where `@deepseek-ai/dsh-client-ui-primitives` comes from (it is one of the
- *   platform seed words). The gate below turns a host that renamed one of the
+ * - The page's module table supplies the dynamic ui-primitives client entry
+ *   before this plugin loads. The gate below turns a host that renamed one of the
  *   primitives into a missing card instead of a blank settings dialog.
  *
  * ## Why registration does not wait for the Remote namespace
@@ -45,7 +44,7 @@
  * @module dsh-codex-oauth/client
  */
 import { createElement } from 'react'
-import * as primitives from '@deepseek-ai/dsh-client-ui-primitives'
+import * as primitives from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { CONTRIBUTION, NAMESPACE, type CodexApi } from './api.ts'
 import { CodexSignIn, REQUIRED_PRIMITIVES } from './CodexSignIn.tsx'
 import { CardErrorBoundary } from './ErrorBoundary.tsx'

@@ -6,12 +6,9 @@
  *
  * The two things this file exists to get right:
  *
- * 1. ONLY platform seed words stay external. The page's seed table on this
- *    runtime is react, react/jsx-runtime, react-dom, react-dom/client,
- *    @deepseek-ai/cordis, dsh-client-store, dsh-client-ui-slots,
- *    dsh-client-ui-primitives and dsh-client-ui-dockkit. A `require()` the
- *    table cannot answer is an unconditional runtime throw, so anything else
- *    is inlined by `noExternal` rather than left as an import.
+ * 1. Use the page's React runtime and the immediately loaded UI primitives
+ *    client module. Inline everything else: a `require()` the module table
+ *    cannot answer throws when the factory runs.
  *
  * 2. CSS Modules compile in the bundle. Importing `x.module.css` yields the
  *    hashed class map, and the stylesheet text installs one
@@ -28,8 +25,10 @@ import { transform } from 'lightningcss'
 
 const id = 'dsh-codex-oauth'
 
-/** Externals answered by the page's platform seed table — and nothing else. */
-const CLIENT_EXTERNALS = ['react', 'react/jsx-runtime', '@deepseek-ai/dsh-client-ui-primitives']
+const CLIENT_EXTERNALS = [
+  'react', 'react/jsx-runtime', 'react-dom', 'react-dom/client',
+  '@deepseek-ai/dsh-client-ui-primitives/client',
+]
 
 /**
  * Virtual-id wrapper keeping module CSS away from tsdown's own css pipeline.
@@ -55,10 +54,10 @@ export default defineConfig({
   // and a single-line map makes every front-end change a whole-file conflict.
   sourcemap: false,
   clean: false,
-  external: [...CLIENT_EXTERNALS],
-  // tsdown auto-externalizes package dependencies; anything NOT in the page's
-  // module table has to inline instead.
-  noExternal: (source: string) => (CLIENT_EXTERNALS.includes(source) ? undefined : true),
+  deps: {
+    neverBundle: CLIENT_EXTERNALS,
+    alwaysBundle: (source: string) => (CLIENT_EXTERNALS.includes(source) ? undefined : true),
+  },
   define: {
     'process.env.NODE_ENV': JSON.stringify('production'),
   },
@@ -96,7 +95,10 @@ export default defineConfig({
         targets: { chrome: 90 << 16, firefox: 100 << 16, safari: 13 << 16, edge: 90 << 16 },
       })
       const classMap: Record<string, string> = {}
-      for (const [local, exp] of Object.entries(cssExports ?? {})) classMap[local] = exp.name
+      // Lightning CSS export iteration order varies between builds.
+      for (const [local, exp] of Object.entries(cssExports ?? {}).sort(([a], [b]) => a.localeCompare(b, 'en'))) {
+        classMap[local] = exp.name
+      }
       // One <style data-plugin> per module file; idempotent under re-evaluation.
       return [
         `const css = ${JSON.stringify(code.toString())};`,

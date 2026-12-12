@@ -36,8 +36,7 @@ Ground rules:
 - The openai-codex route must stay KEYLESS: `providers: { "openai-codex": {} }`.
   Never add apiKeyEnv to it — that swaps the ChatGPT subscription auth for an
   API key and breaks the sign-in.
-- If my profile is `desktop`, the dsh CLI refuses to manage it. Install through
-  the in-app plugin manager instead of editing files by hand.
+- If my profile is `desktop`, install through the in-app plugin manager.
 - Do not restart Harness yourself. Tell me when to, and stop there.
 - Do not add, remove, or upgrade anything else.
 
@@ -51,8 +50,9 @@ When you are done, report:
 
 ## What you need
 
-- **DeepSeek Harness `0.2.2-rc.3`** — the release targeted by this plugin's host
-  peer requirements. Run `dsh --version` or read the version in **Settings → General**.
+- **DeepSeek Harness `0.3.0-rc.1`** — the exact version required by `engines.dsh`.
+  Run `dsh --version` or check **Settings → General**. For the CLI, use Node.js
+  24.22.3 or newer in the 24.x line, or 26.13.1 or newer.
 - A **ChatGPT Plus or Pro** subscription.
 - Write access to your DSH home (`~/.dsh` by default, or `$DSH_HOME`).
 
@@ -131,14 +131,7 @@ repository, so **there is no build step and nothing to approve at install time**
 
 ### Desktop → the plugin manager
 
-The Desktop app owns the `desktop` profile and its CLI refuses to manage it:
-
-```
-$ dsh plugin --profile desktop add dsh-codex-oauth
-error: profile "desktop" is managed exclusively by the Electron application
-```
-
-Open **Settings → Built-in plugins** (or the Plugins entry in the sidebar) and
+Open **Plugins** in the sidebar and
 install from the repository URL or a local checkout. Then continue to
 [step 4](#4-restart).
 

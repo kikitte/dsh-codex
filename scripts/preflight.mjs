@@ -9,7 +9,7 @@
  * recovery path rewrites the user's own patch layer. So the checks below are
  * about IMPORTABILITY and SHAPE, not about behaviour: a wrong `name` in the
  * patch, a client bundle that reaches for a module the page cannot answer, or
- * a `require()` outside the platform's seed table are all boot failures, and
+ * a `require()` outside the shared module table are all boot failures, and
  * all of them are cheap to catch here.
  *
  * Run with `npm run check`, or on its own once `lib/` and `client/` are built.
@@ -32,21 +32,13 @@ const HOST_PATH_PATTERNS = [
   /\/tmp\/dsh-[a-z-]+/,
 ]
 
-/**
- * The page's platform seed table, read from the web frontend's boot code on
- * 0.2.0-rc.2 (`staticModules`). These are the only specifiers a plugin bundle
- * may leave external; everything else it imports has to be inlined by tsdown.
- */
-const PLATFORM_SEED = new Set([
+// React and primitives come from DSH's immediately loaded client packages.
+const CLIENT_MODULES = new Set([
   'react',
   'react/jsx-runtime',
   'react-dom',
   'react-dom/client',
-  '@deepseek-ai/cordis',
-  '@deepseek-ai/dsh-client-store',
-  '@deepseek-ai/dsh-client-ui-slots',
-  '@deepseek-ai/dsh-client-ui-primitives',
-  '@deepseek-ai/dsh-client-ui-dockkit',
+  '@deepseek-ai/dsh-client-ui-primitives/client',
 ])
 
 const failures = []
@@ -154,8 +146,11 @@ if (await isFile(CLIENT)) {
   // module table. Anything else — including this package's own dependencies —
   // is a `require()` that throws on first render.
   const required = new Set([...bundle.matchAll(/require\("([^"]+)"\)/g)].map((match) => match[1]))
-  const outside = [...required].filter((spec) => !PLATFORM_SEED.has(spec))
-  check('every client require is a platform seed word', outside.length === 0, outside.join(', '))
+  const outside = [...required].filter((spec) => !CLIENT_MODULES.has(spec))
+  check('every client require is a shared module', outside.length === 0, outside.join(', '))
+  for (const spec of ['react', 'react/jsx-runtime', '@deepseek-ai/dsh-client-ui-primitives/client']) {
+    check(`the bundle uses the host's ${spec}`, required.has(spec))
+  }
 
   // A CSS module that failed to compile leaves the class map empty and the
   // card unstyled; the inlined tag is what proves the plugin ran.

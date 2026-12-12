@@ -13,6 +13,7 @@ test('DSH host peers and installed development SDKs target the same release', as
   const manifest = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'))
   for (const [id, version] of Object.entries(manifest.devDependencies)) {
     if (!id.startsWith('@deepseek-ai/dsh-')) continue
+    assert.equal(manifest.engines.dsh, version, `${id}: DSH activation check must match the tested SDK`)
     const installed = JSON.parse(await readFile(new URL(import.meta.resolve(`${id}/package.json`)), 'utf8'))
     assert.equal(installed.version, version, `${id}: reinstall development dependencies before testing`)
     if (Object.hasOwn(manifest.peerDependencies, id)) {

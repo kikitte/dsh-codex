@@ -3,7 +3,7 @@
 **在 DeepSeek Harness 里用 ChatGPT Plus / Pro 订阅登录 OpenAI Codex。**
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![DeepSeek Harness](https://img.shields.io/badge/DeepSeek%20Harness-0.2.2--rc.3-4B6EF5)](https://github.com/deepseek-ai/deepseek-harness)
+[![DeepSeek Harness](https://img.shields.io/badge/DeepSeek%20Harness-0.3.0--rc.1-4B6EF5)](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.3.0-rc.1)
 
 [English](README.en.md) | 中文
 
@@ -32,7 +32,7 @@ https://github.com/callqh/dsh-codex-oauth
 - 只动 ~/.dsh/profiles/ 下我正在用的那一个 profile，改任何文件前先备份。
 - openai-codex 路由必须保持 KEYLESS：providers: { "openai-codex": {} }。
   绝对不要加 apiKeyEnv —— 那会把 ChatGPT 订阅认证换成 API Key。
-- 如果我的 profile 是 `desktop`，dsh CLI 拒绝管理它，请用应用内的插件管理器。
+- 如果我的 profile 是 `desktop`，请用应用内的插件管理器。
 - 不要自己重启 Harness，告诉我什么时候重启。
 
 做完汇报：你找到的 profile 与版本、你改了什么、怎么装的、我应该在
@@ -56,7 +56,7 @@ https://github.com/callqh/dsh-codex-oauth
 值必须是空的。空值才会保留供应商自己的认证方式，而 `openai-codex` 用的就是 pi-ai 的
 ChatGPT OAuth。这里写上 `apiKeyEnv`，认证就变成 API Key 了，订阅登录随即失效。
 
-**2. 装插件。** 桌面端用应用内的插件管理器——CLI 不管理那个 profile。其它情况：
+**2. 装插件。** 桌面端请用应用内的「插件」页面。其它情况：
 
 ```sh
 dsh plugin --profile web add github:callqh/dsh-codex-oauth
@@ -78,13 +78,13 @@ dsh plugin --profile web add github:callqh/dsh-codex-oauth
 
 ## 验证到什么程度
 
-- `npm test` —— 使用 rc.3 开发包运行 50 个用例，共六组，含安装包回归验证。
-- `npm run stage-verify -- --startup-only` —— 在一次性 profile 中验证 rc.3 启动和
-  只读 RPC，不发起 OAuth。
+- `npm test` —— 使用 0.3.0-rc.1 开发包运行 51 个用例，共六组，含安装包回归验证。
+- `stage-verify --startup-only` —— 在一次性 profile 中验证安装包启动和 RPC。
+  加上 `--browser` 后，还通过 Chromium 验证了设置页的未登录状态和可用的登录按钮。
 - 早期版本还验证过两条登录分支、真实浏览器渲染和真实 ChatGPT 授权；历史记录见
   [VERIFICATION.md](VERIFICATION.md)。
 
-**rc.3 上尚未重新验证：** 真实 ChatGPT 授权、浏览器 / Desktop 视觉效果。
+**0.3.0-rc.1 上尚未重新验证：** 真实 ChatGPT 授权、Desktop 界面。
 **仍未验证：** 向 Codex 模型发一条真实请求。
 
 ## 出问题了
@@ -119,7 +119,8 @@ npm test
 
 ### 宿主依赖与升级
 
-此版本针对 **DeepSeek Harness 0.2.2-rc.3**。Cordis、授权、凭证和远程协议声明为宿主
+此版本针对 **DeepSeek Harness 0.3.0-rc.1**。客户端复用宿主的 React 19 和动态加载的
+UI 组件。Cordis、授权、凭证和远程协议声明为宿主
 peer 依赖，同时保留固定版本的开发副本，用于类型检查和独立测试。DSH 的解析器也会为
 链接安装的源码目录选择当前宿主的副本。
 Harness profile 应保持 `autoInstallPeers: false`，避免安装插件时引入覆盖宿主服务的私有副本

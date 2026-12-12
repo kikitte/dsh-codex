@@ -27,8 +27,8 @@ window.__ModuleLoader__.load({
 		}) : target, mod));
 		//#endregion
 		let react = require("react");
-		let _deepseek_ai_dsh_client_ui_primitives = require("@deepseek-ai/dsh-client-ui-primitives");
-		_deepseek_ai_dsh_client_ui_primitives = __toESM(_deepseek_ai_dsh_client_ui_primitives, 1);
+		let _deepseek_ai_dsh_client_ui_primitives_client = require("@deepseek-ai/dsh-client-ui-primitives/client");
+		_deepseek_ai_dsh_client_ui_primitives_client = __toESM(_deepseek_ai_dsh_client_ui_primitives_client, 1);
 		let react_jsx_runtime = require("react/jsx-runtime");
 		//#region src/client/api.ts
 		/** The Remote namespace, which is the host Service key. */
@@ -107,33 +107,32 @@ window.__ModuleLoader__.load({
 			document.head.appendChild(tag);
 		}
 		var CodexSignIn_module_css_default = {
-			"body": "NEjy1a_body",
 			"actions": "NEjy1a_actions",
-			"value": "NEjy1a_value",
-			"link": "NEjy1a_link",
-			"choice": "NEjy1a_choice",
-			"row": "NEjy1a_row",
-			"label": "NEjy1a_label",
-			"spin": "NEjy1a_spin",
-			"device": "NEjy1a_device",
-			"hint": "NEjy1a_hint",
-			"done": "NEjy1a_done",
-			"root": "NEjy1a_root",
-			"choices": "NEjy1a_choices",
 			"answerRow": "NEjy1a_answerRow",
-			"headSpacer": "NEjy1a_headSpacer",
-			"code": "NEjy1a_code",
-			"head": "NEjy1a_head",
-			"notice": "NEjy1a_notice",
-			"title": "NEjy1a_title",
+			"body": "NEjy1a_body",
+			"choice": "NEjy1a_choice",
 			"choiceHint": "NEjy1a_choiceHint",
-			"error": "NEjy1a_error"
+			"choices": "NEjy1a_choices",
+			"code": "NEjy1a_code",
+			"device": "NEjy1a_device",
+			"done": "NEjy1a_done",
+			"error": "NEjy1a_error",
+			"head": "NEjy1a_head",
+			"headSpacer": "NEjy1a_headSpacer",
+			"hint": "NEjy1a_hint",
+			"label": "NEjy1a_label",
+			"link": "NEjy1a_link",
+			"notice": "NEjy1a_notice",
+			"root": "NEjy1a_root",
+			"row": "NEjy1a_row",
+			"spin": "NEjy1a_spin",
+			"title": "NEjy1a_title",
+			"value": "NEjy1a_value"
 		};
 		//#endregion
 		//#region src/client/CodexSignIn.tsx
 		/**
-		* The Codex sign-in card, rendered inside the `openai-codex` provider row on
-		* the Models settings page.
+		* The Codex sign-in card, rendered in its own settings section.
 		*
 		* Everything it shows comes from one host call, `status()`, and it renders the
 		* four states a user can be in: not signed in, signing in (which includes
@@ -373,7 +372,7 @@ window.__ModuleLoader__.load({
 								children: t("title")
 							}),
 							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { className: CodexSignIn_module_css_default.headSpacer }),
-							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives.StateDot, { state: signedIn ? "done" : running ? "ongoing" : "idle" }),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives_client.StateDot, { state: signedIn ? "done" : running ? "ongoing" : "idle" }),
 							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
 								className: CodexSignIn_module_css_default.hint,
 								children: running ? t("signingIn") : signedIn ? t("signedIn") : t("signedOut")
@@ -456,29 +455,29 @@ window.__ModuleLoader__.load({
 					}),
 					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
 						className: CodexSignIn_module_css_default.actions,
-						children: [!ready || remote !== "ready" ? null : signedIn ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives.Button, {
+						children: [!ready || remote !== "ready" ? null : signedIn ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives_client.Button, {
 							variant: "outline",
 							size: "sm",
 							disabled: busy,
 							onClick: signOut,
 							children: t("signOut")
-						}) : running ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives.Button, {
+						}) : running ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives_client.Button, {
 							variant: "outline",
 							size: "sm",
 							disabled: busy,
 							onClick: cancel,
 							children: t("cancel")
-						}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives.Button, {
+						}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives_client.Button, {
 							variant: "primary",
 							size: "sm",
 							disabled: busy || !canSignIn,
-							icon: busy ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives.IconLoadingOutlineRegular, {
+							icon: busy ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives_client.IconLoadingOutlineRegular, {
 								size: 16,
 								className: CodexSignIn_module_css_default.spin
 							}) : void 0,
 							onClick: start,
 							children: busy ? t("working") : t("signIn")
-						}), !running && !signedIn && ready && remote === "ready" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives.Button, {
+						}), !running && !signedIn && ready && remote === "ready" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives_client.Button, {
 							variant: "ghost",
 							size: "sm",
 							disabled: busy,
@@ -516,10 +515,10 @@ window.__ModuleLoader__.load({
 					}),
 					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
 						className: CodexSignIn_module_css_default.actions,
-						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives.Button, {
+						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives_client.Button, {
 							variant: "outline",
 							size: "sm",
-							icon: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives.IconCopyOutlineRegular, { size: 16 }),
+							icon: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives_client.IconCopyOutlineRegular, { size: 16 }),
 							onClick: () => onCopy("code", notice.code ?? ""),
 							children: copied === "code" ? t("copied") : t("copyCode")
 						})
@@ -538,10 +537,10 @@ window.__ModuleLoader__.load({
 						target: "_blank",
 						rel: "noreferrer",
 						children: t("openPage")
-					}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives.Button, {
+					}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives_client.Button, {
 						variant: "outline",
 						size: "sm",
-						icon: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives.IconLinkOutlineRegular, { size: 16 }),
+						icon: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives_client.IconLinkOutlineRegular, { size: 16 }),
 						onClick: () => onCopy("link", notice.url ?? ""),
 						children: copied === "link" ? t("copied") : t("copyLink")
 					})]
@@ -554,7 +553,7 @@ window.__ModuleLoader__.load({
 				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
 					className: CodexSignIn_module_css_default.hint,
 					children: prompt.message
-				}), prompt.options.map((option) => /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(_deepseek_ai_dsh_client_ui_primitives.Button, {
+				}), prompt.options.map((option) => /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(_deepseek_ai_dsh_client_ui_primitives_client.Button, {
 					variant: "outline",
 					size: "sm",
 					disabled: busy,
@@ -576,13 +575,13 @@ window.__ModuleLoader__.load({
 						event.preventDefault();
 						onSend(answer);
 					},
-					children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives.Input, {
+					children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives_client.Input, {
 						type: prompt.kind === "secret" ? "password" : "text",
 						value: answer,
 						placeholder: prompt.placeholder ?? "",
 						"aria-label": prompt.message,
 						onChange: (event) => onAnswerChange(event.target.value)
-					}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives.Button, {
+					}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives_client.Button, {
 						type: "submit",
 						variant: "outline",
 						size: "sm",
@@ -630,12 +629,9 @@ window.__ModuleLoader__.load({
 		/**
 		* The host module's members this card renders.
 		*
-		* They arrive through the page's platform seed table rather than through a
-		* package this bundle can check at build time, so a host that renamed or
-		* dropped one would hand the card an `undefined` component and the throw would
-		* blank the whole settings dialog. The entry checks this list first and skips
-		* registration instead — the card going missing is a smaller failure than the
-		* page going missing.
+		* The shared module table supplies these at runtime. If the host drops or
+		* renames one, skip registration rather than render an undefined component
+		* and risk blanking the settings dialog.
 		*/
 		const REQUIRED_PRIMITIVES = [
 			"Button",
@@ -833,9 +829,8 @@ window.__ModuleLoader__.load({
 		*
 		* One host-contract fact this file still depends on:
 		*
-		* - The page's module table — not a package this bundle could depend on — is
-		*   where `@deepseek-ai/dsh-client-ui-primitives` comes from (it is one of the
-		*   platform seed words). The gate below turns a host that renamed one of the
+		* - The page's module table supplies the dynamic ui-primitives client entry
+		*   before this plugin loads. The gate below turns a host that renamed one of the
 		*   primitives into a missing card instead of a blank settings dialog.
 		*
 		* ## Why registration does not wait for the Remote namespace
@@ -876,7 +871,7 @@ window.__ModuleLoader__.load({
 		*/
 		function apply(ctx) {
 			console.info(`${TAG} client apply`);
-			const missing = missingPrimitives(_deepseek_ai_dsh_client_ui_primitives);
+			const missing = missingPrimitives(_deepseek_ai_dsh_client_ui_primitives_client);
 			if (missing.length > 0) {
 				console.warn(`${TAG} this host's ui-primitives module is missing ${missing.join(", ")}; the Codex sign-in card is disabled rather than allowed to blank the settings dialog`);
 				return;

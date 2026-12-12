@@ -79,7 +79,7 @@ async function contributionOf() {
   const host = (names) => (specifier) => {
     if (specifier === 'react') return react
     if (specifier === 'react/jsx-runtime') return jsxRuntime
-    if (specifier === '@deepseek-ai/dsh-client-ui-primitives') return primitivesFor(names)
+    if (specifier === '@deepseek-ai/dsh-client-ui-primitives/client') return primitivesFor(names)
     throw new Error(`unexpected require: ${specifier}`)
   }
 

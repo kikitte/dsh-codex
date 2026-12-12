@@ -38,6 +38,8 @@
  *   --name <name>      staging profile name. Default: codex-staging.
  *   --keep             leave the staging profile in place for inspection.
  *   --startup-only     check boot and read-only RPCs without starting OAuth.
+ *   --browser          verify Settings in Chrome or Playwright Chromium
+ *                      (set CHROMIUM_EXECUTABLE_PATH to use a local binary).
  *   --timeout <ms>     how long to wait for the boot banner. Default: 120000.
  */
 import { spawn } from 'node:child_process'
@@ -217,7 +219,7 @@ async function signInProbe(url, cookie, check) {
  *
  * Everything above this line talks to the host. This is the only check that
  * exercises the CLIENT half against a real platform: the module loader, the
- * platform seed table, the Reflection Registry, the slot ledger and the React
+ * shared module table, the Reflection Registry, the slot ledger and the React
  * tree, in the browser they actually run in. It is the lane that would have
  * caught the contribution-mount failure that made the first version of this
  * plugin load, activate and claim its seat correctly while showing nothing.
@@ -242,6 +244,9 @@ async function browserProbe(url, check, screenshotPath) {
   // The bundled build is not always present; a locally installed Chrome is, and
   // using it avoids a 150 MB download for one screenshot.
   const launch = async () => {
+    if (process.env.CHROMIUM_EXECUTABLE_PATH) {
+      return chromium.launch({ executablePath: process.env.CHROMIUM_EXECUTABLE_PATH })
+    }
     try {
       return await chromium.launch({ channel: 'chrome' })
     } catch {
@@ -268,34 +273,28 @@ async function browserProbe(url, check, screenshotPath) {
       }
     }
 
-    // The settings trigger advertises Alt+Meta+, — the shortcut sidesteps any
-    // overlay that is still up.
-    await page.keyboard.press('Alt+Meta+Comma').catch(() => {})
-    await page.waitForTimeout(1500)
-    if (await page.locator('[role="dialog"]').count() === 0) {
-      const trigger = page.getByRole('button', { name: 'Settings', exact: true })
-      if (await trigger.count() > 0) await trigger.first().click({ force: true }).catch(() => {})
-      await page.waitForTimeout(1500)
-    }
-
     const lines = console_.filter((line) => line.includes('[dsh-codex-oauth]'))
     check('the browser bundle ran', lines.some((line) => line.includes('client apply')), lines.join(' | ') || 'no [dsh-codex-oauth] output at all')
     check('its Remote namespace mounted', lines.some((line) => line.includes('mounted')), lines.join(' | '))
     check('its settings section registered', lines.some((line) => line.includes('section')), lines.join(' | '))
 
-    // The nav label follows the UI language, so both spellings are accepted.
-    const tab = page.getByRole('button', { name: /Codex sign-in|Codex 登录/, exact: true })
-    check('the section appears in the settings nav', await tab.count() > 0, 'no Codex entry in the sidebar')
-    if (await tab.count() > 0) {
-      await tab.first().click()
-      await page.waitForTimeout(2000)
+    // Use the same account menu as the Web client, including on Linux where
+    // there is no default keyboard shortcut for opening Settings.
+    const dialog = page.locator('[data-shortcut-modal="settings"]')
+    if (!await dialog.isVisible()) {
+      await page.getByRole('button', { name: /^(Account menu|账号菜单)$/ }).click({ timeout: 5000 })
+      await page.getByRole('menuitem', { name: /^(Settings|设置)$/ }).click({ timeout: 5000 })
     }
-
-    const dialog = page.locator('[role="dialog"]').first()
-    const text = await dialog.innerText().catch(() => '')
-    // Signed out, because this home holds no credential.
+    const tab = dialog.getByRole('button', { name: /^(Codex sign-in|Codex 登录)$/ })
+    await tab.waitFor({ timeout: 5000 }).catch(() => {})
+    check('the section appears in the settings nav', await tab.isVisible(), 'no Codex entry in the sidebar')
+    if (!await tab.isVisible()) return
+    await tab.click()
+    const signIn = dialog.getByRole('button', { name: /Sign in with ChatGPT|使用 ChatGPT 账号登录/ })
+    await signIn.waitFor({ timeout: 5000 }).catch(() => {})
+    const text = await dialog.innerText()
     check('the card renders its signed-out state', /Not signed in|未登录/.test(text), text.replace(/\n/g, ' ').slice(0, 160))
-    check('the card offers a sign-in control', await dialog.locator('button').count() > 0, 'no control in the card')
+    check('the card offers a sign-in control', await signIn.isVisible() && await signIn.isEnabled(), 'no enabled sign-in button')
 
     if (screenshotPath !== undefined) {
       const target = resolve(root, screenshotPath)

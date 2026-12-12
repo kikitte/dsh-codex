@@ -3,7 +3,7 @@
 **Sign in to OpenAI Codex from DeepSeek Harness with your ChatGPT Plus/Pro subscription.**
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![DeepSeek Harness](https://img.shields.io/badge/DeepSeek%20Harness-0.2.2--rc.3-4B6EF5)](https://github.com/deepseek-ai/deepseek-harness)
+[![DeepSeek Harness](https://img.shields.io/badge/DeepSeek%20Harness-0.3.0--rc.1-4B6EF5)](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.3.0-rc.1)
 
 English | [中文](README.md)
 
@@ -29,8 +29,7 @@ Rules:
   edit it.
 - The openai-codex route must stay KEYLESS: providers: { "openai-codex": {} }.
   Never add apiKeyEnv — it swaps the ChatGPT subscription auth for an API key.
-- If my profile is `desktop`, the dsh CLI refuses to manage it; use the in-app
-  plugin manager.
+- If my profile is `desktop`, use the in-app plugin manager.
 - Do not restart Harness yourself. Tell me when to.
 
 Then report: the profile and version you found, what you changed, how you
@@ -58,8 +57,7 @@ The empty value is the point: it keeps the provider's own authentication, which
 for `openai-codex` is pi-ai's ChatGPT OAuth. An `apiKeyEnv` here would replace
 that with an API key and the sign-in would stop working.
 
-**2. Install the plugin.** On Desktop use the in-app plugin manager — the CLI
-refuses to manage that profile. Elsewhere:
+**2. Install the plugin.** On Desktop use the in-app **Plugins** page. Elsewhere:
 
 ```sh
 dsh plugin --profile web add github:callqh/dsh-codex-oauth
@@ -82,13 +80,14 @@ and it flips there without a page refresh. Sign out deletes the credential.
 
 ## Verified
 
-- `npm test` — 50 cases across six lanes, using the rc.3 development packages.
-- `npm run stage-verify -- --startup-only` — rc.3 startup and read-only RPC
-  checks in a throwaway profile, without starting OAuth.
+- `npm test` — 51 cases across six suites using the 0.3.0-rc.1 SDKs.
+- `stage-verify --startup-only` — packed plugin startup and RPC checks in
+  disposable profiles. With `--browser`, Chromium also verified the signed-out
+  card and enabled sign-in button in Settings.
 - Earlier builds also exercised both sign-in branches, browser rendering and a
   real ChatGPT sign-in; see the dated records in [VERIFICATION.md](VERIFICATION.md).
 
-**Not re-tested on rc.3:** real ChatGPT sign-in and browser/Desktop visuals.
+**Not re-tested on 0.3.0-rc.1:** real ChatGPT sign-in and the Desktop UI.
 **Not yet exercised:** a request to a Codex model.
 
 ## Not working?
@@ -125,7 +124,8 @@ after changing anything under `src/`.
 
 ### Host dependencies and upgrades
 
-This revision targets **DeepSeek Harness 0.2.2-rc.3**. Cordis, authorization,
+This revision targets **DeepSeek Harness 0.3.0-rc.1**. The client uses the
+host's React 19 and dynamic UI primitives. Cordis, authorization,
 credentials and the remote protocol are declared as host peer dependencies, with
 pinned development copies for type checking and standalone tests. DSH's resolver
 selects the running host's copies for linked checkouts too.

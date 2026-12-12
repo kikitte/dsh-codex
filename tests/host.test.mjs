@@ -234,6 +234,29 @@ test('a sign-in carries the flow notice and question through to the caller', asy
   await ctx.fiber.dispose()
 })
 
+test('the browser callback can withdraw just the manual prompt without declining the flow', async () => {
+  const { ctx, service, authorization } = await harness()
+  try {
+    await service.signIn()
+    const controller = new AbortController()
+    const question = { kind: 'text', message: 'Manual code', signal: controller.signal }
+    const pending = authorization.prompt(question)
+    assert.equal((await service.status()).attempt.prompt.kind, 'text')
+    controller.abort()
+    await assert.rejects(pending, { name: 'AbortError' })
+    await assert.rejects(authorization.prompt(question), { name: 'AbortError' })
+    const { attempt } = await service.status()
+    assert.equal(attempt.prompt, null)
+    assert.equal(attempt.phase, 'running')
+    assert.equal(authorization.cancels, 0)
+    authorization.settle('authorized')
+    await new Promise(resolve => setImmediate(resolve))
+    assert.equal((await service.status()).attempt.phase, 'authorized')
+  } finally {
+    await ctx.fiber.dispose()
+  }
+})
+
 test('settled attempts discard login notices without deleting credentials', async () => {
   for (const phase of ['authorized', 'cancelled', 'failed']) {
     const { ctx, service, authorization, credentials } = await harness()

@@ -72,7 +72,7 @@ function makeRequire(members) {
   return (specifier) => {
     if (specifier === 'react') return react
     if (specifier === 'react/jsx-runtime') return { jsx: () => null, jsxs: () => null, Fragment: 'Fragment' }
-    if (specifier === '@deepseek-ai/dsh-client-ui-primitives') return primitives
+    if (specifier === '@deepseek-ai/dsh-client-ui-primitives/client') return primitives
     throw new Error(`the bundle required an unexpected module: ${specifier}`)
   }
 }

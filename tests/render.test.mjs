@@ -56,7 +56,7 @@ for (const [name, value] of Object.entries({
 const React = await import('react')
 const { Fragment, jsx, jsxs } = await import('react/jsx-runtime')
 const { createRoot } = await import('react-dom/client')
-const act = React.act ?? (await import('react-dom/test-utils')).act
+const { act } = React
 
 /**
  * Stand-ins for the host's atoms: plain elements that pass through the props
@@ -103,7 +103,7 @@ async function loadFace() {
   const host = (names) => (specifier) => {
     if (specifier === 'react') return React
     if (specifier === 'react/jsx-runtime') return { Fragment, jsx, jsxs }
-    if (specifier === '@deepseek-ai/dsh-client-ui-primitives') return makePrimitives(names)
+    if (specifier === '@deepseek-ai/dsh-client-ui-primitives/client') return makePrimitives(names)
     throw new Error(`unexpected require: ${specifier}`)
   }
   // A probe execution with an empty host, only to read the list the card

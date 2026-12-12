@@ -5,6 +5,10 @@
   "main": "lib/index.js",
   "types": "lib/types/index.d.ts",
   "license": "MIT",
+  "engines": {
+    "dsh": "0.3.0-rc.1",
+    "node": "^24.22.3 || >=26.13.1"
+  },
   "description": "Sign in to OpenAI Codex from DeepSeek Harness with a ChatGPT Plus/Pro subscription, by driving the authorization flow llm-pi-ai already registers.",
   "keywords": [
     "deepseek",
@@ -33,7 +37,7 @@
     "client": {
       "platform": "web",
       "inject": [
-        "@deepseek-ai/dsh-client-ui-settings-models"
+        "@deepseek-ai/dsh-client-ui-settings-general"
       ]
     }
   },
@@ -63,29 +67,29 @@
     "LICENSE"
   ],
   "peerDependencies": {
-    "@deepseek-ai/cordis": "~4.1.0",
-    "@deepseek-ai/dsh-authorization": "0.2.2-rc.3",
-    "@deepseek-ai/dsh-credentials": "0.2.2-rc.3",
-    "@deepseek-ai/dsh-typert-protocol": "0.2.2-rc.3"
+    "@deepseek-ai/cordis": "~4.2.0",
+    "@deepseek-ai/dsh-authorization": "0.3.0-rc.1",
+    "@deepseek-ai/dsh-credentials": "0.3.0-rc.1",
+    "@deepseek-ai/dsh-typert-protocol": "0.3.0-rc.1"
   },
   "devDependencies": {
-    "@deepseek-ai/dsh-client-ui-primitives": "0.2.2-rc.3",
-    "@deepseek-ai/dsh-typert-registry": "0.2.2-rc.3",
+    "@deepseek-ai/cordis": "4.2.0",
+    "@deepseek-ai/dsh-authorization": "0.3.0-rc.1",
+    "@deepseek-ai/dsh-client-ui-primitives": "0.3.0-rc.1",
+    "@deepseek-ai/dsh-credentials": "0.3.0-rc.1",
+    "@deepseek-ai/dsh-error": "0.3.0-rc.1",
+    "@deepseek-ai/dsh-launch-environment": "0.3.0-rc.1",
+    "@deepseek-ai/dsh-typert-protocol": "0.3.0-rc.1",
+    "@deepseek-ai/dsh-typert-registry": "0.3.0-rc.1",
     "@types/node": "^24.10.1",
-    "@types/react": "~18.3.1",
+    "@types/react": "~19.3",
     "jsdom": "^29.1.1",
     "lightningcss": "^1.33.0",
     "playwright": "^1.63.0",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "tsdown": "^0.22.14",
-    "typescript": "^5.9.3",
-    "@deepseek-ai/cordis": "4.1.0",
-    "@deepseek-ai/dsh-authorization": "0.2.2-rc.3",
-    "@deepseek-ai/dsh-credentials": "0.2.2-rc.3",
-    "@deepseek-ai/dsh-error": "0.2.2-rc.3",
-    "@deepseek-ai/dsh-llm": "0.2.2-rc.3",
-    "@deepseek-ai/dsh-typert-protocol": "0.2.2-rc.3"
+    "typescript": "^5.9.3"
   },
   "author": "Liuqh233 <callqh@users.noreply.github.com>",
   "repository": {

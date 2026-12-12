@@ -33,8 +33,7 @@ https://github.com/callqh/dsh-codex-oauth
   同名 .bak-<epoch-ms>，并告诉我你做了备份。
 - openai-codex 路由必须保持 KEYLESS：`providers: { "openai-codex": {} }`。
   绝对不要给它加 apiKeyEnv —— 那会把 ChatGPT 订阅认证换成 API Key，登录就废了。
-- 如果我的 profile 是 `desktop`，dsh CLI 拒绝管理它。请改用应用内的插件管理器，
-  不要手工改文件。
+- 如果我的 profile 是 `desktop`，请用应用内的插件管理器安装。
 - 不要自己重启 Harness。告诉我什么时候重启，然后就停在那里。
 - 不要增删或升级其它任何东西。
 
@@ -48,8 +47,9 @@ https://github.com/callqh/dsh-codex-oauth
 
 ## 环境要求
 
-- **DeepSeek Harness `0.2.2-rc.3`** —— 这个插件的宿主 peer 依赖针对该版本。用
-  `dsh --version`，或在 **设置 → 通用** 里看版本号。
+- **DeepSeek Harness `0.3.0-rc.1`** —— `engines.dsh` 要求精确匹配此版本。用
+  `dsh --version`，或在 **设置 → 通用** 里看版本号。CLI 需要 Node.js 24.x 中的
+  24.22.3 或更新版本，或 26.13.1 及以上版本。
 - 一个 **ChatGPT Plus 或 Pro** 订阅。
 - 对 DSH home 的写权限（默认 `~/.dsh`，或 `$DSH_HOME`）。
 
@@ -122,14 +122,7 @@ pi-ai 的 ChatGPT OAuth——正是登录写进去的那份授权。
 
 ### 桌面端 → 应用内插件管理器
 
-桌面端应用独占 `desktop` profile，它的 CLI 拒绝管理：
-
-```
-$ dsh plugin --profile desktop add dsh-codex-oauth
-error: profile "desktop" is managed exclusively by the Electron application
-```
-
-打开 **设置 → 内置插件**（或侧边栏的「插件」），从仓库地址或本地目录安装。然后
+打开侧边栏的 **插件**，从仓库地址或本地目录安装。然后
 直接跳到[第 4 步](#4-重启)。
 
 ### 由 CLI 管理的 profile → `dsh plugin add`

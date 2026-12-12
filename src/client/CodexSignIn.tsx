@@ -1,6 +1,5 @@
 /**
- * The Codex sign-in card, rendered inside the `openai-codex` provider row on
- * the Models settings page.
+ * The Codex sign-in card, rendered in its own settings section.
  *
  * Everything it shows comes from one host call, `status()`, and it renders the
  * four states a user can be in: not signed in, signing in (which includes
@@ -24,7 +23,7 @@ import {
   IconLoadingOutlineRegular,
   Input,
   StateDot,
-} from '@deepseek-ai/dsh-client-ui-primitives'
+} from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { NAMESPACE, unwrap, type CodexApi } from './api.ts'
 import type { MessageKey } from './locales.ts'
 import type { AttemptView, CodexStatus } from '../wire.ts'
@@ -502,12 +501,9 @@ function messageOf(error: unknown): string {
 /**
  * The host module's members this card renders.
  *
- * They arrive through the page's platform seed table rather than through a
- * package this bundle can check at build time, so a host that renamed or
- * dropped one would hand the card an `undefined` component and the throw would
- * blank the whole settings dialog. The entry checks this list first and skips
- * registration instead — the card going missing is a smaller failure than the
- * page going missing.
+ * The shared module table supplies these at runtime. If the host drops or
+ * renames one, skip registration rather than render an undefined component
+ * and risk blanking the settings dialog.
  */
 export const REQUIRED_PRIMITIVES = [
   'Button',
