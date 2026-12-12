@@ -2,15 +2,10 @@
 /**
  * Boot this plugin in a THROWAWAY profile before letting it near a real one.
  *
- * The failure this exists to prevent is not a broken card. A bundle listed in a
- * profile's `dsh.profile.bundles` is boot-required: if the loader cannot resolve
- * it, or the entry never activates, the whole application fails to start — and
- * the application's own recovery rewrites the user's patch layer, which is how
- * unrelated settings get lost. That has already happened once on this machine.
- *
- * So this script builds a profile that mirrors the one you are about to change
- * (its `cordis.patch.yml` is copied verbatim), adds this package to its bundles,
- * boots it, and asserts the four things a real boot would have to get right:
+ * Install the packed Sign-in plugin in a temporary Web profile. The source
+ * profile supplies cordis.patch.yml and pnpm-workspace.yaml, not credentials
+ * or a bundle list. An empty source patch gets a keyless Codex route in the
+ * staging copy. Check that:
  *
  *   1. the host entry resolves and imports — i.e. the patch's `name:` spelling
  *      resolves against the installed package;
@@ -20,26 +15,22 @@
  *      which is the whole Remote path — descriptor, SRC host derivation,
  *      argument marshalling, and all three nested seam injects.
  *
- * It never touches the profile it mirrors, and it removes the staging profile on
- * the way out.
+ * The source profile is read-only. A successful run removes its staging home
+ * unless --keep is set. Use a disposable source fixture for repeatable tests.
  *
  * Usage:
- *   node scripts/stage-verify.mjs --dsh <path to @deepseek-ai/dsh/lib/bin.js>
- *
- * A packaged Desktop keeps that payload inside `app.asar`, which Node cannot
- * import from. Extract it once:
- *
- *   npx @electron/asar extract \
- *     "/Applications/DeepSeek Harness.app/Contents/Resources/app.asar" /tmp/dsh-asar
+ *   pnpm stage-verify --dsh <path to @deepseek-ai/dsh/lib/bin.js> --source fixture --startup-only
  *
  * Options:
  *   --dsh <path>       dsh CLI entry point (or DSH_BIN). Required.
  *   --source <name>    profile whose patch layer is mirrored. Default: desktop.
  *   --name <name>      staging profile name. Default: codex-staging.
  *   --keep             leave the staging profile in place for inspection.
- *   --startup-only     check boot and read-only RPCs without starting OAuth.
+ *   --startup-only     check boot and RPCs without starting OAuth.
  *   --browser          verify Settings in Chrome or Playwright Chromium
  *                      (set CHROMIUM_EXECUTABLE_PATH to use a local binary).
+ *   --screenshot <path> run the browser check and save the Settings dialog
+ *                      (relative paths resolve from packages/oauth).
  *   --timeout <ms>     how long to wait for the boot banner. Default: 120000.
  */
 import { spawn } from 'node:child_process'
@@ -413,9 +404,7 @@ if (typeof options.dsh !== 'string' || options.dsh.length === 0) {
 // profile whose composition is being mirrored. The STAGE home is a fresh
 // temporary directory the booted process gets as its own `DSH_HOME`, so a smoke
 // run cannot leave a session, a storage document or a credential behind in the
-// home the user actually uses. Before this split the tool booted against the
-// real home and cleaned up only the profile directory, which made its central
-// promise — "it never touches your profile" — true and incomplete at once.
+// home the user actually uses.
 const sourceHome = options.sourceHome ?? process.env.DSH_HOME ?? join(homedir(), '.dsh')
 const sourceDir = join(sourceHome, 'profiles', options.source)
 const stageHome = await mkdtemp(join(tmpdir(), 'dsh-stage-verify-'))
@@ -508,10 +497,7 @@ try {
     JSON.stringify(answered?.error ?? answered?.value ?? null),
   )
 
-  // The route as the MODELS page sees it. The card no longer lives in a
-  // provider row, but the row still has to exist and be addressable, because it
-  // is what makes the route configurable — and a route the page cannot show is
-  // a route the user cannot fix.
+  // The separate Models page must be able to address the route configuration.
   const directory = await callRemote(url, session.cookie, 'llm/listConfigurableProviders')
   const codexRow = Array.isArray(directory?.value)
     ? directory.value.find((entry) => entry?.provider === 'openai-codex')
@@ -529,9 +515,7 @@ try {
   //
   // pi-ai's `openaiCodexOAuth.login()` asks which login method to use before it
   // does anything else, so starting a sign-in and withdrawing it at that first
-  // question makes no network call and commits no credential — while exercising
-  // the one interaction a user cannot avoid and the one the previous
-  // implementation got wrong (it rendered this choice as a free-text field).
+  // question exercises the method picker without committing a credential.
   if (options.startupOnly !== true) {
     await signInProbe(url, session.cookie, check)
     await browserLoginProbe(url, session.cookie, check)

@@ -1,88 +1,25 @@
-# 安装与使用
+# 安装 Codex 插件
 
-**Codex 登录**（`dsh-codex-oauth`）的完整安装步骤。[README](../../packages/oauth/README.md) 讲的是这个插件是什么、
-怎么工作；这份文件只讲怎么把它跑起来。
+[English](INSTALL.en.md) | 中文
 
-**多数人应该直接从下面这段提示词开始。** 把它交给你的 Harness agent，整件事它都会
-做完。往下是同一套流程的详细步骤，想自己动手、或者要核对 agent 干了什么时看。
+这两个插件适用于 **DeepSeek Harness 0.3.0-rc.1**，可以单独安装。只想用 Codex 搜索时，不需要配置 Codex 模型路由；只想使用模型时，不需要安装 Codex CLI。
 
-- [交给 AI agent 做](#交给-ai-agent-做)
-- [环境要求](#环境要求)
-- [1. 确认你在哪个 profile](#1-确认你在哪个-profile)
-- [2. 声明路由](#2-声明路由)
-- [3. 安装插件](#3-安装插件)
-- [4. 重启](#4-重启)
-- [5. 检查卡片](#5-检查卡片)
-- [6. 登录](#6-登录)
-- [7. 使用 Codex 模型](#7-使用-codex-模型)
-- [卸载](#卸载)
-- [排错](#排错)
+## 选择安装目录
 
-## 交给 AI agent 做
+1. 在运行 Harness 的主机上准备一份[仓库](https://github.com/callqh/dsh-codex-oauth)的本地副本。确认正在使用的 profile 和 Harness 版本。使用 CLI 时可运行 `dsh --version`。
+2. 在该 profile 的 **插件 → 添加插件** 中，选择下表中的本地目录。仓库根目录不是插件。两个插件都不需要在安装时构建。
+3. 确认对应插件已启用。若插件管理器提示需要重启，请按提示操作。链接安装引用本地文件，请保留目录及其路径。
 
-下面这些全是机械操作。把这段贴进你的 Harness agent 让它做：
+| 要做什么 | 添加的目录 | 安装后打开 |
+| --- | --- | --- |
+| 用 ChatGPT 订阅访问 Codex 模型 | `packages/oauth` | 设置 → Codex 登录 |
+| 通过 Codex CLI 搜索网页 | `packages/search` | 插件 → 网页搜索与获取 → 网页搜索提供方 |
 
-```text
-请为我现在使用的 profile 安装并配置这个 DeepSeek Harness 插件：
-https://github.com/callqh/dsh-codex-oauth
-装完做验证。先读仓库里的 docs/installation/INSTALL.md，只安装 packages/oauth。
+## 配置 Codex 登录
 
-硬性要求：
-- 只动 ~/.dsh/profiles/ 下我正在用的那一个 profile，不要碰其它 profile。
-- 改那个 profile 的 cordis.patch.yml 或 package.json 之前，先复制一份到
-  同名 .bak-<epoch-ms>，并告诉我你做了备份。
-- openai-codex 路由必须保持 KEYLESS：`providers: { "openai-codex": {} }`。
-  绝对不要给它加 apiKeyEnv —— 那会把 ChatGPT 订阅认证换成 API Key，登录就废了。
-- 如果我的 profile 是 `desktop`，请用应用内的插件管理器安装。
-- 不要自己重启 Harness。告诉我什么时候重启，然后就停在那里。
-- 不要增删或升级其它任何东西。
+在 **设置 → 模型** 中确认 `openai-codex` 路由已声明。若尚未配置，选择 **添加模型提供商 → 第三方模型提供商**，从内置目录选择 `openai-codex`，将 API 密钥留空并保存。使用 ChatGPT Plus 或 Pro 订阅时不要配置 `apiKeyEnv`。登录插件只检查路由是否存在，不会替你修改路由。
 
-做完请汇报：
-1. 你找到的是哪个 profile、哪个 Harness 版本；
-2. 路由是否已存在，以及你具体改了什么；
-3. 你用哪种方式安装的插件，附上确切命令或操作；
-4. 我应该在「设置 -> Codex 登录」里看到什么；
-5. 任何失败，原文引用错误信息。
-```
-
-## 环境要求
-
-- **DeepSeek Harness `0.3.0-rc.1`** —— `engines.dsh` 要求精确匹配此版本。用
-  `dsh --version`，或在 **设置 → 通用** 里看版本号。CLI 需要 Node.js 24.x 中的
-  24.22.3 或更新版本，或 26.13.1 及以上版本。
-- 一个 **ChatGPT Plus 或 Pro** 订阅。
-- 对 DSH home 的写权限（默认 `~/.dsh`，或 `$DSH_HOME`）。
-
-## 宿主依赖
-
-本插件将共享宿主包声明为 peer 依赖，同时保留开发副本用于类型检查和独立测试。
-profile 的 `pnpm-workspace.yaml` 应与 Harness 默认配置一致，保持
-`autoInstallPeers: false`，避免安装私有 DSH 服务副本。链接安装的源码目录也复用当前宿主的 peer。
-插件直接使用已提交的构建产物，不执行安装时构建；无需切换 `hoisted` / `isolated`。
-从旧版更新时，应通过原安装途径更新并重新安装 profile 依赖，清理不再需要的旧版 DSH
-传递依赖，再手动重启。保留其他插件明确依赖的包。不要通过放行不兼容版本来绕过检查。
-
-## 1. 确认你在哪个 profile
-
-一个 profile 就是 `~/.dsh/profiles/` 下的一个目录。你在用哪个，决定了插件怎么装。
-
-| 你的运行方式 | profile | 安装途径 |
-|---|---|---|
-| 桌面端应用（Electron） | `desktop` | 应用内的插件管理器 |
-| 终端里的 `dsh web` | `web`（或你 `--profile` 指定的） | 命令行 |
-| `dsh headless …` | 同上 | 命令行 |
-
-不确定的话：桌面端应用永远用 `desktop`；终端里就是 `--profile` 后面的名字，不带
-任何参数时 `dsh` 启动的是 `web`。
-
-```sh
-ls ~/.dsh/profiles/
-```
-
-## 2. 声明路由
-
-把下面这段加进你 profile 的 `cordis.patch.yml`
-（`~/.dsh/profiles/<profile>/cordis.patch.yml`）：
+如果直接维护 profile 配置，先备份当前 profile 的 `cordis.patch.yml`。默认位置是 `~/.dsh/profiles/<profile>/`，自定义 DSH 主目录时以实际路径为准。若已有 `llm-pi-ai` 条目，只将 `openai-codex: {}` 合并到它的 `config.providers` 下，保留其他供应商，不要重复添加条目。
 
 ```yaml
 - id: llm-pi-ai
@@ -92,159 +29,42 @@ ls ~/.dsh/profiles/
       openai-codex: {}
 ```
 
-那个文件是一个 YAML 列表，把这段追加到末尾，缩进和已有的条目对齐。如果已经存在
-`- id: llm-pi-ai` 这一项，就把 `openai-codex: {}` 加进它已有的 `providers:` 下面，
-不要新建第二项。
+让配置生效后，在 **设置 → Codex 登录** 点击 **使用 ChatGPT 账号登录**。浏览器与 Harness 在同一台主机时可用浏览器授权；远程访问时可选择设备码。按授权页提示完成登录，再在模型选择器中选择 `openai-codex` 下的模型。
 
-**先备份** —— patch 文件格式错了会让 profile 起不来：
+**已登录不代表路由可用。** 卡片显示的是本地凭证状态。若模型不可用，检查当前 profile、路由、账号权限和请求错误；不要用 API Key 替代订阅配置来排错。
+
+## 配置 Codex 网页搜索
+
+在 Harness 主机上，以运行 Harness 的系统用户检查 Codex CLI。尚未登录时运行 `codex login` 并选择 ChatGPT。
 
 ```sh
-cp ~/.dsh/profiles/<profile>/cordis.patch.yml \
-   ~/.dsh/profiles/<profile>/cordis.patch.yml.bak-$(date +%s)
+codex --version
+codex login status
 ```
 
-### 为什么必须是空值
+登录状态应为 `Logged in using ChatGPT`。在 **插件 → 网页搜索与获取 → 网页搜索提供方** 中选择并保存：
 
-`{}` 表示 **keyless** 路由：保留供应商自己的认证方式，对 `openai-codex` 来说就是
-pi-ai 的 ChatGPT OAuth——正是登录写进去的那份授权。
+- **Codex Web Search**：所有对话的网页搜索都使用 Codex CLI，每次查询都可能消耗订阅额度或点数。
+- **Automatic (Codex-aware)**：只有 `openai-codex` 走 Codex CLI。`deepseek-official` 和 `deepseek-account` 使用 DeepSeek 服务端搜索；其他或缺失的供应商 ID 使用可能收费的 DeepSeek Search API。
 
-如果改成写 `apiKeyEnv`，认证就换成了 API Key。登录照样"看起来成功"，但模型会一直
-认证失败。
+这是整个 profile 的设置，不会更改「网页获取提供方」。内置的「自动选择」不是插件的自动模式。详见[路由与排错](../../packages/search/README.md)。
 
-**没有这一项**，模型页里根本不会有 `openai-codex` 这一行，`llm-pi-ai` 也不会为这条
-路由注册适配器——那样就算登录成功，也只是存了一份没人用的凭证。卡片发现路由缺失时
-会明确写出这一点。
+## 用 CLI 链接本地包
 
-## 3. 安装插件
-
-两个构建产物（`lib/` 和 `client/client.js`）都已提交进仓库，所以**不需要构建，
-安装时也没有任何东西需要批准**。
-
-### 桌面端 → 应用内插件管理器
-
-克隆仓库，在侧边栏的 **插件 → 添加插件** 中选择 `packages/oauth`，不要选择仓库根目录。
-使用链接安装时请保留本地仓库。然后
-直接跳到[第 4 步](#4-重启)。
-
-### 由 CLI 管理的 profile → `dsh plugin add`
-
-在仓库根目录运行以下命令，链接到实际使用的 profile（以 `web` 为例）：
+如果使用 `dsh plugin` 管理依赖，在仓库根目录运行所需的命令。示例使用 POSIX shell 和 `web` profile，请换成实际 profile 名称。
 
 ```sh
+# Codex 登录
 dsh plugin --profile web add "dsh-codex-oauth@link:$PWD/packages/oauth"
+# Codex 网页搜索
+dsh plugin --profile web add "dsh-codex-search@link:$PWD/packages/search"
 ```
 
-这个命令会转发给 `pnpm`。请按下方示例确认 `dsh.profile.bundles` 也包含
-`dsh-codex-oauth`，保留其它已有条目。
+`dsh plugin` 将参数转发给 pnpm。添加依赖和启用插件是两件事：请在插件管理器中确认已启用。手动管理加载列表时，先备份 profile 的 `package.json`，再确认 `dsh.profile.bundles` 包含所选包名，保留已有条目。保留 `autoInstallPeers: false`，由 Harness 提供共享服务。
 
-### 手工安装
+## 排错与卸载
 
-如果以上两条路都走不通——profile 本质上就是一个带 `package.json` 的目录：
-
-```sh
-cd ~/.dsh/profiles/<profile>
-cp package.json package.json.bak-$(date +%s)
-```
-
-把 `"dsh-codex-oauth"` 加进 `dsh.profile.bundles`，并加上依赖：
-
-```jsonc
-{
-  "dsh": {
-    "profile": {
-      "bundles": ["@deepseek-ai/dsh-base", "@deepseek-ai/dsh-web-app", "dsh-codex-oauth"]
-    }
-  },
-  "dependencies": {
-    "dsh-codex-oauth": "link:/absolute/path/to/dsh-codex-oauth/packages/oauth"
-  }
-}
-```
-
-```sh
-pnpm install
-```
-
-## 4. 重启
-
-profile 的 bundle 列表是**进程启动时**组装的，不重启就不会加载。退出再打开——桌面端
-指的是退出整个应用，不是刷新窗口。
-
-## 5. 检查卡片
-
-打开 **设置 → Codex 登录**，应该看到：
-
-![Codex 登录，未登录状态](../../packages/oauth/assets/screenshot-settings.png)
-
-如果显示的是「Codex 路由尚未在配置里声明」，说明第 2 步没生效——卡片会把要加的
-那段 YAML 原样打出来。其他红字也会明确指出缺什么。见[排错](#排错)。
-
-## 6. 登录
-
-点 **使用 ChatGPT 账号登录**。流程会先问你想用哪种方式：
-
-### 浏览器登录（默认）
-
-授权页面会在新标签页打开，回调由主机侧的 `127.0.0.1:1455` 接住。在那里完成登录，
-卡片会在一秒左右变成已登录，**不需要刷新页面**。
-
-等待期间，卡片上还有一个链接和一个 **复制链接** 按钮，供标签页没打开时使用。
-
-### 设备码登录
-
-浏览器在另一台机器上时选这个。卡片会显示 `XXXX-XXXX` 和一个可复制的地址。
-
-> 这种方式需要先在 ChatGPT → 设置 → 账户安全与登录里打开
-> **「为 Codex 启用设备代码授权」**。默认的浏览器登录不需要。
-
-### 登录成功的样子
-
-- **账号** —— 脱敏显示，例如 `a1b2c3d4…9f0e`。完整值不会离开主机。
-- **套餐** —— 你的订阅等级。
-- **有效期** —— access token 的过期时间。
-
-点「退出登录」会删除凭证记录，不留任何其它痕迹。
-
-## 7. 使用 Codex 模型
-
-在模型选择器里挑一个 provider 为 `openai-codex` 的模型，直接发消息即可。路由配好了、
-凭证存下了，就能用——每个会话不需要额外设置。
-
-## 卸载
-
-1. 先在卡片上点 **退出登录**，删掉凭证；
-2. 从 profile 的 `dsh.profile.bundles` 和 `dependencies` 里移除 `dsh-codex-oauth`
-   （或用插件管理器卸载），然后 `pnpm install`；
-3. 重启。
-
-除此之外不写任何东西：profile 之外没有配置，工作区里没有文件。
-
-## 排错
-
-卡片永远不会是空白，也永远不会静默失败。
-
-| 你看到的 | 含义 | 怎么办 |
-|---|---|---|
-| 「正在连接 Harness…」 | 宿主接口还没发布 | 等一下；约 2 秒后会放弃并报错 |
-| 「连不上 Harness 的登录服务」 | 客户端 bundle 已加载，但宿主拒绝了它的 Remote contribution | 打开浏览器控制台，看 `[dsh-codex-oauth]` 开头的行 |
-| 「界面组件缺失 …」 | 宿主重命名了某个 UI primitive | 带上你的 Harness 版本反馈 |
-| 「Codex 路由尚未在配置里声明」 | 缺第 2 步 | 把卡片上给的 YAML 加上，重启 |
-
-客户端做的每一步都会以 `[dsh-codex-oauth]` 为前缀打到浏览器控制台，最后一条会告诉
-你它走到了哪一步：
-
-```
-[dsh-codex-oauth] client apply
-[dsh-codex-oauth] Remote namespace "codexAuth" mounted
-[dsh-codex-oauth] slot "settings.section" is declared; adding the codex-oauth section
-[dsh-codex-oauth] card mounted in its settings section
-```
-
-### 安装后应用起不来
-
-`dsh.profile.bundles` 里的 bundle 导入失败会让整个启动失败。失败弹窗会提供「禁用
-第三方插件并恢复 profile patch」，那个办法是有效的。想手工修：从 profile 的
-`package.json` 的 `dsh.profile.bundles` 里去掉 `"dsh-codex-oauth"`（`dependencies`
-那条留着无妨），然后重启。
-
-第 1、2 步让你留的 `*.bak-<时间戳>` 备份就是为这种情况准备的。
+- **找不到设置项**：检查版本、当前 profile、链接目录和插件启用状态。提示无法连接 `codexAuth` 时，检查宿主是否加载了登录服务；反馈问题前请隐去授权信息。
+- **有登录卡片但没有搜索工具**：两者使用不同凭证。检查选中的网页搜索提供方、当前对话的供应商及其凭证。使用 Codex 时还要确认 Harness 进程能找到 `codex`。
+- **移除登录插件**：如需同时删除 Harness 中的 Codex 凭证，先在卡片中退出登录。卸载插件不会自动删除模型路由。
+- **移除搜索插件**：先选择并保存其他网页搜索提供方，再在插件管理器中移除插件。无需退出 Codex CLI。

@@ -81,12 +81,12 @@ export function grantFacts(record) {
     };
 }
 /**
- * Keep the ends of an account id and drop the middle.
+ * Keep IDs up to 16 characters intact. For longer IDs, show only the ends.
  *
  * The panel has to name the account so a user can tell two apart; it does not
  * have to be a stable identifier anywhere, and a truncated one is not.
  * @param accountId - the account id, or null.
- * @returns the masked id, or null when there is nothing to name.
+ * @returns the display ID, or null when there is nothing to name.
  */
 export function maskAccountId(accountId) {
     if (accountId === null || accountId.length === 0)

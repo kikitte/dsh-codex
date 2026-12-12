@@ -39,8 +39,8 @@ export declare class CodexAuthService extends TypertRemoteService {
     /**
      * How Codex sign-in stands: the stored grant, the route, and the attempt.
      *
-     * Every field is safe for a browser. The account id is masked here rather
-     * than in the panel, so the full one has no path to the wire at all.
+     * Long account IDs are shortened on the host. Authorization prompts and
+     * notices may contain sensitive information intended for the current user.
      */
     status(): Promise<CodexStatus>;
     /**

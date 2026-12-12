@@ -2,28 +2,36 @@
 
 English | [中文](README.md)
 
-Install either plugin or both. They use separate logins and target **DeepSeek Harness 0.3.0-rc.1**.
+Install either plugin or both. They use separate logins. Both packages require **DeepSeek Harness 0.3.0-rc.1**.
 
 | Plugin | Purpose | Requirements |
 | --- | --- | --- |
 | [Codex Sign-in](packages/oauth/README.en.md) | Sign in to ChatGPT from Harness Settings to use Codex models | ChatGPT Plus / Pro and a keyless `openai-codex` route. No Codex CLI needed. |
-| [Codex Web Search](packages/search/README.md) | Use Codex search in every chat or only in Codex chats | Codex CLI signed in with ChatGPT on the Harness host. No Sign-in plugin needed. |
+| [Codex Web Search](packages/search/README.md#english) | Use Codex search in every chat or only in Codex chats | Codex CLI signed in with ChatGPT on the Harness host. No Sign-in plugin needed. |
 
 ## Install
 
-Clone the repository, then select the desired local directory in **Plugins → Add plugin**. **Do not install the repository root**: it is a development workspace. Neither plugin needs an install-time build.
+Clone the repository on the Harness host, then select the desired local directory in **Plugins → Add plugin**. **Do not install the repository root**: it is a development workspace. Neither plugin needs an install-time build. Keep the checkout in place for linked installations.
 
-- `packages/oauth`: follow the [installation guide](docs/installation/INSTALL.en.md) to declare the route, then open **Settings → Codex Sign-in**.
-- `packages/search`: select **Codex Web Search** or **Automatic (Codex-aware)** in web search settings and save. In automatic mode, routes other than Codex and DeepSeek official/account use the potentially billable DeepSeek Search API.
+- `packages/oauth`: check that the `openai-codex` route is declared, then open **Settings → Codex Sign-in**.
+- `packages/search`: under **Plugins → Web search and fetch → Web search provider**, select **Codex Web Search** or **Automatic (Codex-aware)** and save. The latter uses the potentially billable DeepSeek Search API for routes other than Codex and DeepSeek official/account.
 
-Upgrading a linked checkout? Replace links to the old root and `search/` with the respective directories above. The plugin IDs are unchanged. If the plugin manager reports an existing installation, remove the old link before adding the new directory. Keep the checkout in place.
+See the [installation, configuration and removal guide](docs/installation/INSTALL.en.md). To ask a Harness agent to install a plugin, replace the name on the first line as needed:
+
+```text
+Install Codex Sign-in for the current profile.
+Read docs/installation/INSTALL.en.md in https://github.com/callqh/dsh-codex-oauth.
+Check compatibility and install only the requested package directory. Back up configuration
+before editing it and preserve existing settings. Do not sign in, enter an API key, switch
+search providers or restart Harness. Confirm activation and tell me what to do next.
+```
 
 ## Develop
 
 Run from the repository root with Node.js 24.22.3 and pnpm 12:
 
 ```sh
-pnpm install --frozen-lockfile
+pnpm install --frozen-lockfile --ignore-scripts
 pnpm check    # typecheck, build, preflight and Search syntax checks
 pnpm test     # both suites, including packaging tests
 pnpm verify   # packed installations only
@@ -31,4 +39,4 @@ pnpm verify   # packed installations only
 
 `pnpm build` regenerates Sign-in’s committed outputs. Search runs directly from JavaScript. Use `pnpm --filter dsh-codex-search test` to target one plugin. Set `DSH_INSTALL_DIR` to the DSH CLI installation directory to include the WebRuntime integration test.
 
-[Security](SECURITY.md) · [Architecture](docs/architecture/) · [Sign-in verification](docs/verification/VERIFICATION.md) · [MIT](LICENSE)
+[Security](SECURITY.md) · [Sign-in architecture](docs/architecture/architecture-handdrawn.svg) · [Verification](docs/verification/VERIFICATION.md) · [MIT](LICENSE)

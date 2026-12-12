@@ -99,10 +99,7 @@ const rows = [...patch.matchAll(/^\s*-\s*id:\s*(\S+)\s*\n\s*name:\s*(\S+)\s*$/gm
 check('the patch inserts exactly one row', rows.length === 1, `found ${String(rows.length)}`)
 const row = rows[0]
 check('the patch row id is codex-oauth', row?.id === 'codex-oauth', row?.id)
-// A bare package name resolves from the loader's own location inside app.asar
-// on this packaged Desktop build and fails to import; a `./` specifier is
-// resolved against this patch file's directory instead. See the patch's own
-// comment, and VERIFICATION.md for the four spellings that were measured.
+// A relative specifier resolves from the installed bundle's patch directory.
 check('the patch row names a relative built entry', row?.name === './lib/index.js', row?.name)
 
 // -------------------------------------------------------------- host entry --

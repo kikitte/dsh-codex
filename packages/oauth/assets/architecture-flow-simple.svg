@@ -28,7 +28,7 @@
 <text class="heading" x="162" y="281">登录卡片</text>
 <text class="small mono" x="109" y="323">设置 → Codex 登录</text>
 <path d="M105 347 Q 276 350 447 346" stroke="#9aaa9f" stroke-width="2" stroke-dasharray="8 7" fill="none"/>
-<text class="body" x="110" y="389">用户点「登录」</text>
+<text class="body" x="110" y="389">点击「使用 ChatGPT 账号登录」</text>
 <text class="body" x="110" y="428">显示授权链接 / 设备码</text>
 <text class="body" x="110" y="467">轮询并展示登录状态</text>
 
@@ -65,7 +65,7 @@
 <rect x="502" y="595" width="607" height="79" rx="17" fill="#fffaf0" stroke="#c79b56" stroke-width="2.5" transform="rotate(-.5 805 635)"/>
 <text class="step" x="531" y="630">4</text>
 <text class="body" x="571" y="630">授权完成 → 状态返回卡片</text>
-<text class="small" x="571" y="658">只显示脱敏账号、套餐、有效期；凭证留在宿主侧</text>
+<text class="small" x="571" y="658">显示账号标识、套餐、有效期；凭证留在宿主侧</text>
 
 <!-- bottom note -->
 <path d="M81 722 Q 801 717 1515 724" fill="none" stroke="#293c45" stroke-width="2"/>

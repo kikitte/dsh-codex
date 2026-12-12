@@ -1,95 +1,25 @@
-# Install and usage
+# Install the Codex plugins
 
-Step-by-step setup for **Codex Sign-in** (`dsh-codex-oauth`). The [README](../../packages/oauth/README.en.md) explains
-what the plugin is and how it works; this file is only about getting it running.
+English | [中文](INSTALL.md)
 
-**Most people should start with the prompt below.** Hand it to your Harness
-agent and it will do the whole thing. The walkthrough underneath is the same
-procedure written out — for doing it yourself, or for checking its work.
+Both plugins target **DeepSeek Harness 0.3.0-rc.1**. Install either or both. Search alone needs no Codex model route; Sign-in alone needs no Codex CLI.
 
-- [Give this to your AI agent](#give-this-to-your-ai-agent)
-- [What you need](#what-you-need)
-- [1. Find your profile](#1-find-your-profile)
-- [2. Declare the route](#2-declare-the-route)
-- [3. Install the plugin](#3-install-the-plugin)
-- [4. Restart](#4-restart)
-- [5. Check the card](#5-check-the-card)
-- [6. Sign in](#6-sign-in)
-- [7. Use the Codex models](#7-use-the-codex-models)
-- [Uninstall](#uninstall)
-- [Troubleshooting](#troubleshooting)
+## Choose the package directory
 
-## Give this to your AI agent
+1. Keep a local copy of the [repository](https://github.com/callqh/dsh-codex-oauth) on the Harness host. Check your active profile and Harness version. For CLI installations, run `dsh --version`.
+2. In **Plugins → Add plugin** for that profile, select the local directory below. The repository root is not a plugin. Neither package needs an install-time build.
+3. Confirm the plugin is enabled. Restart if the plugin manager requests it. A linked installation uses the files in place, so keep the checkout at that path.
 
-Everything below is mechanical. Paste this into your Harness agent and let it do
-the work:
+| Goal | Directory | Where to go next |
+| --- | --- | --- |
+| Access Codex models with a ChatGPT subscription | `packages/oauth` | Settings → Codex Sign-in |
+| Search the web through Codex CLI | `packages/search` | Plugins → Web search and fetch → Web search provider |
 
-```text
-Install and set up the DeepSeek Harness plugin at
-https://github.com/callqh/dsh-codex-oauth for the profile I am running,
-then verify it. Read docs/installation/INSTALL.en.md first. Install only packages/oauth.
+## Configure Codex Sign-in
 
-Ground rules:
-- Work only on my profile under ~/.dsh/profiles/. Do not touch any other profile.
-- Before editing that profile's cordis.patch.yml or package.json, copy it to
-  <same name>.bak-<epoch-ms> and tell me you did.
-- The openai-codex route must stay KEYLESS: `providers: { "openai-codex": {} }`.
-  Never add apiKeyEnv to it — that swaps the ChatGPT subscription auth for an
-  API key and breaks the sign-in.
-- If my profile is `desktop`, install through the in-app plugin manager.
-- Do not restart Harness yourself. Tell me when to, and stop there.
-- Do not add, remove, or upgrade anything else.
+In **Settings → Models**, check that the `openai-codex` route is declared. If missing, choose **Add model provider → Third-party model provider**, select `openai-codex` from the catalog and save with the API key blank. Do not set `apiKeyEnv` for a ChatGPT Plus or Pro subscription. The plugin checks whether the route exists; it does not edit the route.
 
-When you are done, report:
-1. which profile and which Harness version you found;
-2. whether the route was already declared, and exactly what you changed;
-3. how you installed the plugin, with the exact command or action;
-4. what I should see in Settings -> Codex Sign-in;
-5. anything that failed, quoted verbatim.
-```
-
-## What you need
-
-- **DeepSeek Harness `0.3.0-rc.1`** — the exact version required by `engines.dsh`.
-  Run `dsh --version` or check **Settings → General**. For the CLI, use Node.js
-  24.22.3 or newer in the 24.x line, or 26.13.1 or newer.
-- A **ChatGPT Plus or Pro** subscription.
-- Write access to your DSH home (`~/.dsh` by default, or `$DSH_HOME`).
-
-## Host dependencies
-
-This plugin declares shared host packages as peers and keeps development copies
-for type checking and standalone tests. Keep `autoInstallPeers: false` in the
-profile's `pnpm-workspace.yaml`, as Harness profiles do, so installation adds no
-private DSH service copies. Linked checkouts also use the running host's peers.
-The plugin ships built artifacts and runs no install-time build. Both `hoisted`
-and `isolated` work. When upgrading an old installation, use the original
-installation route to update and reinstall profile dependencies, pruning unused
-old transitive DSH packages, then restart manually. Preserve packages explicitly
-required by other plugins. Do not grant incompatible-version exemptions as a workaround.
-
-## 1. Find your profile
-
-A profile is a directory under `~/.dsh/profiles/`. Which one you are using
-decides how the plugin gets installed.
-
-| Where you are running | Profile | Install route |
-|---|---|---|
-| The Desktop app (Electron) | `desktop` | the in-app plugin manager |
-| `dsh web` from a terminal | `web` (or whatever you passed to `--profile`) | the CLI |
-| `dsh headless …` | same | the CLI |
-
-Not sure? The Desktop app always uses `desktop`. From a terminal, the profile is
-the name after `--profile`, and `dsh` with no flag boots `web`.
-
-```sh
-ls ~/.dsh/profiles/
-```
-
-## 2. Declare the route
-
-Add this entry to your profile's `cordis.patch.yml`
-(`~/.dsh/profiles/<profile>/cordis.patch.yml`):
+If you maintain the profile configuration directly, back up its `cordis.patch.yml` first. The default profile directory is `~/.dsh/profiles/<profile>/`; use the actual location if you set a custom DSH home. If `llm-pi-ai` already exists, merge only `openai-codex: {}` into its `config.providers`. Keep other providers and do not duplicate the entry.
 
 ```yaml
 - id: llm-pi-ai
@@ -99,172 +29,42 @@ Add this entry to your profile's `cordis.patch.yml`
       openai-codex: {}
 ```
 
-That file is a YAML list. Append the entry at the end, at the same indentation
-as the entries already there. If an `- id: llm-pi-ai` entry already exists, add
-the `openai-codex: {}` line under its existing `providers:` instead of creating a
-second one.
+Once the configuration is active, open **Settings → Codex Sign-in** and select **Sign in with ChatGPT**. Use browser authorization when the browser is on the Harness host, or select device code for a remote host. Follow the authorization prompts, then select a model under `openai-codex`.
 
-**Back it up first** — a malformed patch file stops the profile from booting:
+**Signed in does not prove the route works.** The card reflects a stored credential. If a model is unavailable, check the active profile, route, plan access and request error rather than replacing subscription authentication with an API key.
+
+## Configure Codex Web Search
+
+On the Harness host, check the CLI as the same system user that runs Harness. If needed, run `codex login` and choose ChatGPT.
 
 ```sh
-cp ~/.dsh/profiles/<profile>/cordis.patch.yml \
-   ~/.dsh/profiles/<profile>/cordis.patch.yml.bak-$(date +%s)
+codex --version
+codex login status
 ```
 
-### Why the empty value matters
+Expect `Logged in using ChatGPT`. Under **Plugins → Web search and fetch → Web search provider**, choose a mode and **Save**:
 
-`{}` is a **keyless** route: it keeps the provider's own authentication, which
-for `openai-codex` is pi-ai's ChatGPT OAuth — the grant the sign-in writes.
+- **Codex Web Search** uses Codex CLI for all chats. Each query may consume plan allowance or credits.
+- **Automatic (Codex-aware)** uses Codex CLI only for `openai-codex`. `deepseek-official` and `deepseek-account` use DeepSeek server-side search. Other or missing provider IDs use the potentially billable DeepSeek Search API.
 
-Adding an `apiKeyEnv` instead replaces that with an API key. The sign-in will
-still appear to work and the models will stop authenticating.
+This profile-wide setting does not change the web fetch provider. The built-in **Automatic** option is distinct from the plugin’s automatic mode. See [routing and troubleshooting](../../packages/search/README.md#english).
 
-Without this entry the Models page has no `openai-codex` row at all, and
-`llm-pi-ai` never registers its adapter for the route, so a successful sign-in
-would leave you with a stored credential and nothing that uses it. The card says
-so, in those words, if it finds the route missing.
+## Link packages from the CLI
 
-## 3. Install the plugin
-
-Both build outputs (`lib/` and `client/client.js`) are committed to the
-repository, so **there is no build step and nothing to approve at install time**.
-
-### Desktop → the plugin manager
-
-Clone the repository and select its `packages/oauth` directory under
-**Plugins → Add plugin**. The repository root is not a plugin. Keep the
-checkout in place while the plugin is linked. Then continue to
-[step 4](#4-restart).
-
-### CLI-managed profiles → `dsh plugin add`
-
-From the checkout root, link the package to your profile (here `web`):
+If you manage dependencies with `dsh plugin`, run the desired command from the checkout root. These POSIX shell examples use the `web` profile; substitute your actual profile name.
 
 ```sh
+# Codex Sign-in
 dsh plugin --profile web add "dsh-codex-oauth@link:$PWD/packages/oauth"
+# Codex Web Search
+dsh plugin --profile web add "dsh-codex-search@link:$PWD/packages/search"
 ```
 
-This forwards to `pnpm`. Check that `dsh.profile.bundles` also includes
-`dsh-codex-oauth` as shown below. Keep existing entries.
+`dsh plugin` forwards its arguments to pnpm. Adding a dependency and enabling a plugin are separate steps. Confirm activation in the plugin manager. If managing the bundle list manually, back up the profile’s `package.json` and ensure `dsh.profile.bundles` includes the chosen package name without replacing existing entries. Keep `autoInstallPeers: false` so Harness supplies the shared services.
 
-### By hand
+## Troubleshooting and removal
 
-If neither route is available, a profile is just a directory with a
-`package.json`:
-
-```sh
-cd ~/.dsh/profiles/<profile>
-cp package.json package.json.bak-$(date +%s)
-```
-
-Add `"dsh-codex-oauth"` to `dsh.profile.bundles`, and the dependency:
-
-```jsonc
-{
-  "dsh": {
-    "profile": {
-      "bundles": ["@deepseek-ai/dsh-base", "@deepseek-ai/dsh-web-app", "dsh-codex-oauth"]
-    }
-  },
-  "dependencies": {
-    "dsh-codex-oauth": "link:/absolute/path/to/dsh-codex-oauth/packages/oauth"
-  }
-}
-```
-
-```sh
-pnpm install
-```
-
-## 4. Restart
-
-A profile's bundle list is composed **at process start**, so the plugin is not
-loaded until Harness restarts. Quit and reopen — for the Desktop app that means
-quitting the application, not reloading the window.
-
-## 5. Check the card
-
-Open **Settings → Codex Sign-in**. You should see:
-
-![Codex Sign-in, not signed in](../../packages/oauth/assets/screenshot-settings.png)
-
-"The Codex route is not declared yet" instead means step 2 did not take effect —
-the card prints the exact YAML to add. Any other red text names what is missing.
-See [Troubleshooting](#troubleshooting).
-
-## 6. Sign in
-
-Press **Sign in with ChatGPT**. The flow asks which method you want:
-
-### Browser login (default)
-
-The authorization page opens in a new tab, and the callback is caught on the
-host at `127.0.0.1:1455`. Complete the login there; the card flips to signed in
-within about a second, with no page refresh.
-
-While it waits, the card also offers a link and a **Copy link** button for when
-the tab did not open.
-
-### Device code login
-
-Choose it if the browser is on another machine. The card shows a `XXXX-XXXX`
-code and the address to enter it on, with a copy button.
-
-> This method needs **"Enable device code authorization for Codex"** turned on in
-> ChatGPT → Settings → Account security & login. The default browser login does
-> not need it.
-
-### What success looks like
-
-- **Account** — masked, e.g. `a1b2c3d4…9f0e`. The full value never leaves the host.
-- **Plan** — your subscription tier.
-- **Sign-in valid until** — the access token's expiry.
-
-Signing out deletes the stored credential. Nothing else is left behind.
-
-## 7. Use the Codex models
-
-Pick a model whose provider is `openai-codex` in the model selector and send a
-message. If the route is configured and the credential is stored, it just works —
-there is no per-session setup.
-
-## Uninstall
-
-1. **Sign out** in the card, so the credential is deleted.
-2. Remove `dsh-codex-oauth` from the profile's `dsh.profile.bundles` and its
-   `dependencies` (or use the plugin manager), then `pnpm install`.
-3. Restart.
-
-Nothing else is written: no config outside the profile, no files in your
-workspace.
-
-## Troubleshooting
-
-The card never goes blank and never fails silently.
-
-| What you see | What it means | What to do |
-|---|---|---|
-| "Connecting to Harness…" | The host interface has not been published yet | Wait a second; it gives up after ~2s |
-| "Cannot reach the Harness sign-in service" | The client bundle loaded but the host refused its Remote contribution | Open the browser console and read the `[dsh-codex-oauth]` lines |
-| "ui-primitives module is missing …" | A host build that renamed a UI primitive | Report it with your Harness version |
-| "The Codex route is not declared yet" | Step 2 is missing | Add the YAML shown on the card, restart |
-
-Everything the client half does is logged under a `[dsh-codex-oauth]` prefix in
-the browser console. The last line it prints says how far it got:
-
-```
-[dsh-codex-oauth] client apply
-[dsh-codex-oauth] Remote namespace "codexAuth" mounted
-[dsh-codex-oauth] slot "settings.section" is declared; adding the codex-oauth section
-[dsh-codex-oauth] card mounted in its settings section
-```
-
-### The application will not start after installing
-
-A bundle in `dsh.profile.bundles` that cannot be imported fails the whole boot.
-The failure dialog offers to disable third-party plugins and restore the profile
-patch; that works. To fix it by hand instead, remove `"dsh-codex-oauth"` from
-`dsh.profile.bundles` in the profile's `package.json` (leave the `dependencies`
-entry — it is harmless) and restart.
-
-Keep the `*.bak-<timestamp>` copies you made in steps 1 and 2 for exactly this.
+- **Missing settings:** Check the version, active profile, linked directory and enabled state. If `codexAuth` is unreachable, check that the host loaded the Sign-in service. Redact authorization details before sharing diagnostics.
+- **Sign-in works but search is missing:** The plugins use separate credentials. Check the selected search provider, the chat provider and its credentials. For Codex, verify the Harness process can find `codex`.
+- **Remove Sign-in:** To also delete the Harness Codex credential, sign out on the card first. Removing the plugin does not delete the model route.
+- **Remove Search:** Select and save another search provider before removing the plugin in the plugin manager. There is no need to sign out of Codex CLI.

@@ -54,7 +54,7 @@ const AUTH_CLAIM = 'https://api.openai.com/auth'
 export interface GrantFacts {
   /** Whether an access token is present at all — the whole of "signed in". */
   readonly signedIn: boolean
-  /** pi-ai's own account id, verbatim. Masked before it crosses the wire. */
+  /** Stored account ID. The host shortens long IDs before display. */
   readonly accountId: string | null
   /** Plan tier, read from the token for display. Never used to make a decision. */
   readonly planType: string | null
@@ -98,12 +98,12 @@ export function grantFacts(record: CredentialRecord | undefined): GrantFacts {
 }
 
 /**
- * Keep the ends of an account id and drop the middle.
+ * Keep IDs up to 16 characters intact. For longer IDs, show only the ends.
  *
  * The panel has to name the account so a user can tell two apart; it does not
  * have to be a stable identifier anywhere, and a truncated one is not.
  * @param accountId - the account id, or null.
- * @returns the masked id, or null when there is nothing to name.
+ * @returns the display ID, or null when there is nothing to name.
  */
 export function maskAccountId(accountId: string | null): string | null {
   if (accountId === null || accountId.length === 0) return null

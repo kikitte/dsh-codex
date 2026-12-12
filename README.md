@@ -2,7 +2,7 @@
 
 [English](README.en.md) | 中文
 
-两个插件可以单独安装，也可以一起使用。它们的登录状态互不共享。当前支持 **DeepSeek Harness 0.3.0-rc.1**。
+两个插件可以单独安装，也可以一起使用。它们的登录状态互不共享。两个包的 `engines.dsh` 都要求 **DeepSeek Harness 0.3.0-rc.1**。
 
 | 插件 | 用途 | 依赖 |
 | --- | --- | --- |
@@ -11,19 +11,26 @@
 
 ## 安装
 
-克隆仓库后，在 Harness 的 **插件 → 添加插件** 中选择对应的本地目录。**不要添加仓库根目录**，它是开发工作区。安装时不需要构建。
+在运行 Harness 的主机上克隆仓库，在 **插件 → 添加插件** 中选择对应的本地目录。**不要添加仓库根目录**，它是开发工作区。安装时不需要构建。链接安装后请保留本地目录。
 
-- `packages/oauth`：先按[安装指南](docs/installation/INSTALL.md)声明路由，再打开 **设置 → Codex 登录**。
-- `packages/search`：在网页搜索设置中选择 **Codex Web Search** 或 **Automatic (Codex-aware)** 并保存。自动模式下，非 Codex 且非 DeepSeek 官方或账号的路由会使用可能收费的 DeepSeek Search API。
+- `packages/oauth`：确认 `openai-codex` 路由已声明，再打开 **设置 → Codex 登录**。
+- `packages/search`：在 **插件 → 网页搜索与获取 → 网页搜索提供方** 中选择 **Codex Web Search** 或 **Automatic (Codex-aware)** 并保存。后者会将未匹配到 Codex 或 DeepSeek 官方、账号路由的请求交给可能收费的 DeepSeek Search API。
 
-旧版链接安装：将原来指向仓库根目录和 `search/` 的链接分别改到上述目录。插件 ID 不变。使用插件管理器时，若提示已安装，请移除旧链接后再添加新目录。请保留本地仓库。
+详见[安装、配置与卸载指南](docs/installation/INSTALL.md)。也可以把下面的请求交给 Harness 助手，将第一行改成需要的插件名称：
+
+```text
+请为当前 profile 安装 Codex 登录。
+阅读 https://github.com/callqh/dsh-codex-oauth 中的 docs/installation/INSTALL.md，
+核对版本，只安装指定插件对应的子目录。修改配置前先备份，保留已有设置。
+不要代我登录、填写 API Key、切换搜索提供方或重启。请确认插件已启用，并告诉我下一步操作。
+```
 
 ## 开发
 
 在仓库根目录使用 Node.js 24.22.3 和 pnpm 12：
 
 ```sh
-pnpm install --frozen-lockfile
+pnpm install --frozen-lockfile --ignore-scripts
 pnpm check    # 类型检查、构建、预检及搜索插件语法检查
 pnpm test     # 运行两个插件的测试，包含打包测试
 pnpm verify   # 只验证独立安装包
@@ -31,4 +38,4 @@ pnpm verify   # 只验证独立安装包
 
 `pnpm build` 重建登录插件已提交的产物；搜索插件直接运行 JavaScript。用 `pnpm --filter dsh-codex-search test` 单独测试一个插件。设置 `DSH_INSTALL_DIR` 为 DSH CLI 安装目录可启用 WebRuntime 集成测试。
 
-[安全边界](SECURITY.md) · [架构图](docs/architecture/) · [登录验证记录](docs/verification/VERIFICATION.md) · [MIT](LICENSE)
+[安全边界](SECURITY.md) · [登录架构图](docs/architecture/architecture-handdrawn.svg) · [验证指南](docs/verification/VERIFICATION.md) · [MIT](LICENSE)

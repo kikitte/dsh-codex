@@ -1,10 +1,9 @@
 %% dsh-codex-oauth 架构图 / architecture diagram
 %% 蓝色 = 本插件的全部内容。登录（①）经过它，模型请求（②）不经过。
 %% Blue is the whole plugin. It sits on the sign-in path (1), not the request path (2).
-%% 每一行注释都必须有内容：单独一个 %% 会被当成 %%{...}%% 指令的开头。
-%% Every comment line needs text — a bare %% opens a %%{...}%% directive and eats the file.
-%% 重新渲染 / re-render:
-%%   npx -y @mermaid-js/mermaid-cli -i assets/architecture.mmd -o assets/architecture.svg -b transparent
+%% 路径相对于 packages/oauth。Paths are relative to packages/oauth.
+%% 在仓库根目录重新渲染 / Re-render from the workspace root:
+%%   npx -y @mermaid-js/mermaid-cli -i docs/architecture/architecture.mmd -o docs/architecture/architecture.svg -b transparent
 flowchart TB
   subgraph signin["① 登录 —— 本插件在这里"]
     direction LR

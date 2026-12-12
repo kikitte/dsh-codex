@@ -11,7 +11,7 @@
  */
 /** How one attempt stands. `authorized`/`cancelled` are outcomes; `failed` is not. */
 export type AttemptPhase = 'idle' | 'running' | 'authorized' | 'cancelled' | 'failed';
-/** A page (and optional code) the flow wants the human to act on. Never a secret. */
+/** An authorization page and optional device code for the current user. */
 export interface NoticeView {
     readonly message: string;
     readonly url: string | null;
@@ -50,7 +50,7 @@ export interface CodexStatus {
      */
     readonly ready: boolean;
     readonly signedIn: boolean;
-    /** Already masked on the host, so the full id has no path to the browser. */
+    /** The host shortens IDs longer than 16 characters and leaves shorter IDs intact. */
     readonly accountId: string | null;
     readonly planType: string | null;
     readonly expiresAt: number | null;

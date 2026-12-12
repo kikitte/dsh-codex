@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Codex 网页搜索",
-    "description": "在运行 Harness 的主机上执行 codex login，用 ChatGPT 登录 Codex CLI。在「插件 → 网页搜索与抓取」中选择 Automatic (Codex-aware)（仅 Codex 对话）或 Codex Web Search（所有对话），然后保存。"
+    "description": "在运行 Harness 的主机上执行 codex login，用 ChatGPT 登录 Codex CLI。在「插件 → 网页搜索与获取」中选择 Automatic (Codex-aware)（仅 Codex 对话）或 Codex Web Search（所有对话），然后保存。"
   }
 }

@@ -28,14 +28,14 @@
 <rect width="1800" height="1200" fill="#f8f3e8"/><rect width="1800" height="1200" fill="url(#paper)"/>
 <path d="M65 42 Q 400 33 865 40" stroke="#e7b856" stroke-width="11" opacity=".38" fill="none" stroke-linecap="round"/>
 <text class="title" x="78" y="105">Codex 登录，谁负责哪一段？</text>
-<text class="subtitle" x="82" y="145">dsh-codex-oauth · DeepSeek Harness 插件架构 / 依据当前源码</text>
+<text class="subtitle" x="82" y="145">dsh-codex-oauth · 源码路径相对于 packages/oauth</text>
 <path d="M80 164 Q 892 169 1719 162" fill="none" stroke="#283d49" stroke-width="2.4" stroke-linecap="round"/>
 
 <!-- Setup strip -->
 <path class="card" fill="#fff9e8" d="M84 193 Q 420 187 770 192 L 1705 188 Q 1723 190 1721 209 L 1717 272 Q 1717 286 1697 286 L 90 285 Q 73 283 76 267 L 78 212 Q 77 195 84 193 Z"/>
 <path class="scribble" d="M90 199 Q 800 195 1697 195 M1711 210 L1710 270"/>
 <rect x="99" y="209" width="160" height="36" rx="16" fill="#e8bb66" transform="rotate(-2 179 227)"/>
-<text x="121" y="235" class="caps">启动前配置</text>
+<text x="121" y="235" class="caps">插件配置</text>
 <text x="280" y="237" class="body">profile 加载 bundle 补丁 + client 注入</text>
 <path d="M755 222 l38 0" class="flow"/>
 <text x="818" y="235" class="body">llm-pi-ai 路由：<tspan class="mono" font-size="18">providers: { "openai-codex": {} }</tspan></text>
@@ -58,14 +58,14 @@
 <text class="body" x="108" y="630">• 登录中轮询状态（约 1.2 秒）</text>
 <text class="body" x="108" y="671">• 浏览器新标签页或设备码</text>
 <path d="M108 709 Q 280 703 458 708 L 454 770 Q 273 774 105 768 Z" fill="#fff9e8" stroke="#c69a59" stroke-width="2"/>
-<text class="small" x="123" y="735">只显示脱敏账号、套餐和有效期</text>
+<text class="small" x="123" y="735">显示账号标识、套餐和有效期</text>
 <text class="small" x="123" y="760">浏览器不接收 token / refresh token</text>
 
 <!-- service panel -->
 <path class="card" fill="#e4ebf0" d="M605 361 Q 845 356 1126 360 Q 1137 365 1134 378 L 1135 778 Q 1132 794 1118 795 L 609 793 Q 595 791 596 777 L 594 377 Q 596 363 605 361 Z"/>
 <path class="scribble" d="M606 368 Q 867 364 1127 369 M1125 380 Q 1128 590 1127 781"/>
 <text class="heading" x="625" y="420">CodexAuthService</text>
-<text class="small mono" x="626" y="453">src/service.ts · Remote: codexAuth</text>
+<text class="small mono" x="626" y="453">src/host/service.ts · Remote: codexAuth</text>
 <path class="divider" d="M626 475 L1097 475"/>
 <text class="subheading" x="627" y="520">薄适配层 / 唯一正在运行的登录尝试</text>
 <text class="body mono" x="627" y="562">status()   signIn()   answer(value)</text>
@@ -138,5 +138,5 @@
 <path d="M98 1134 l57 -1" class="flow"/><text class="small" x="169" y="1140">调用 / 数据读取</text>
 <path d="M413 1134 l57 -1" class="ownership"/><text class="small" x="486" y="1140">凭证由上游写入</text>
 <text class="small" x="891" y="1140">注：模型请求另走 llm-pi-ai → chatgpt.com/backend-api，不经过本插件。</text>
-<text class="tiny mono" x="80" y="1176" fill="#87908a">SOURCE: src/client · src/service.ts · src/flow.ts · src/route.ts · README.md · SECURITY.md</text>
+<text class="tiny mono" x="80" y="1176" fill="#87908a">SOURCE: src/client · src/host/service.ts · src/host/flow.ts · src/host/route.ts · src/shared/wire.ts</text>
 </svg>

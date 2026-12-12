@@ -1,142 +1,28 @@
-# Codex 登录 (`dsh-codex-oauth`)
-
-**在 DeepSeek Harness 里用 ChatGPT Plus / Pro 订阅登录 OpenAI Codex。**
-
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![DeepSeek Harness](https://img.shields.io/badge/DeepSeek%20Harness-0.3.0--rc.1-4B6EF5)](https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.3.0-rc.1)
+# Codex 登录 · `dsh-codex-oauth`
 
 [English](README.en.md) | 中文
 
-Harness 其实已经把 Codex 该有的都带上了：OAuth 流程、token 刷新、凭证存储、连
-`chatgpt.com/backend-api` 的传输层。唯独缺一个发起登录的入口——`openai-codex` 的
-flow 早就注册好了，但没有任何地方去调它。
+在 **DeepSeek Harness 0.3.0-rc.1** 中用 ChatGPT Plus 或 Pro 订阅登录 Codex。无需 API Key，也无需 Codex CLI。此插件不会登录 Codex CLI 或启用网页搜索。
 
-这个插件就是那一行调用，仅此而已。它不实现 OAuth，不存 token，也不管刷新。
+## 开始使用
 
-**Codex 网页搜索**（`dsh-codex-search`）是仓库 `packages/search/` 目录下的独立可选插件。它使用本机 Codex CLI 的 ChatGPT 登录状态，不使用这里的登录凭证。
+1. 在 **插件 → 添加插件** 中选择本地仓库的 `packages/oauth` 目录，确认插件已启用。
+2. 在 **设置 → 模型** 中确认 `llm-pi-ai` 已声明 `openai-codex`，使用订阅认证时保持 `openai-codex: {}`，不要设置 `apiKeyEnv`。
+3. 打开 **设置 → Codex 登录**，点击 **使用 ChatGPT 账号登录**。在本机可通过浏览器授权；远程使用 Harness 时可选择设备码。若没有自动打开授权页，请使用卡片上的链接。
+4. 完成授权后，在模型选择器中选择 `openai-codex` 下的模型。
 
-## 主要流程
+![Codex 登录设置页，未登录状态](assets/screenshot-settings.png)
 
-![Codex 登录主流程：登录卡片 → 插件宿主服务 → Harness 与 pi-ai 授权 → 返回脱敏登录状态](assets/architecture-flow-simple.svg)
+卡片从已保存的凭证读取账号标识、套餐和有效期。缺少的信息显示为未知。**已登录**不表示模型路由已配置，也不保证请求成功。看到路由提示时，请检查当前 profile 的模型配置。
 
-插件负责发起登录、转达授权提示，并在卡片里展示脱敏状态；OAuth、凭证存储和刷新仍由 Harness 与 pi-ai 负责。
+**退出登录**会删除 Harness 中的 `llm-pi-ai/openai-codex` 凭证记录，不会退出 Codex CLI。请勿分享授权链接、设备码或回调内容。
 
-## 交给 AI 装
+## 插件负责什么
 
-把下面这段丢给 Harness 里的 agent：
+![从登录卡片发起授权，到返回登录状态的流程](assets/architecture-flow-simple.svg)
 
-```text
-请为我现在使用的 profile 安装这个 DeepSeek Harness 插件：
-https://github.com/callqh/dsh-codex-oauth
-只安装 packages/oauth，装完做验证。确切步骤在 docs/installation/INSTALL.md 里。
+`src/client` 提供设置卡片，`src/host` 通过 `codexAuth` 服务转达授权提示、回答和取消操作，`src/shared` 定义双方共享的状态类型。Harness 和 pi-ai 负责授权、凭证存储、刷新及模型请求。插件不代理模型流量。
 
-硬性要求：
-- 只动 ~/.dsh/profiles/ 下我正在用的那一个 profile，改任何文件前先备份。
-- openai-codex 路由必须保持 KEYLESS：providers: { "openai-codex": {} }。
-  绝对不要加 apiKeyEnv —— 那会把 ChatGPT 订阅认证换成 API Key。
-- 如果我的 profile 是 `desktop`，请用应用内的插件管理器。
-- 不要自己重启 Harness，告诉我什么时候重启。
+宿主入口为 `lib/index.js`，浏览器入口为 `client/client.js`。两者随包分发，不需要在安装时构建。开发时从仓库根目录运行 `pnpm --filter dsh-codex-oauth check` 和 `pnpm --filter dsh-codex-oauth test`。
 
-做完汇报：你找到的 profile 与版本、你改了什么、怎么装的、我应该在
-「设置 -> Codex 登录」里看到什么，以及任何失败的原文错误信息。
-```
-
-想自己动手、或者要核对它干了什么，完整步骤在 **[INSTALL.md](../../docs/installation/INSTALL.md)**。
-
-## 安装
-
-**1. 加一条 keyless 路由。** 在 `~/.dsh/profiles/<profile>/cordis.patch.yml` 里加：
-
-```yaml
-- id: llm-pi-ai
-  name: "@deepseek-ai/dsh-llm-pi-ai"
-  config:
-    providers:
-      openai-codex: {}
-```
-
-值必须是空的。空值才会保留供应商自己的认证方式，而 `openai-codex` 用的就是 pi-ai 的
-ChatGPT OAuth。这里写上 `apiKeyEnv`，认证就变成 API Key 了，订阅登录随即失效。
-
-**2. 装插件。** 克隆仓库，在「插件 → 添加插件」中选择 `packages/oauth`，不要选择仓库根目录。CLI 安装见上方指南。
-
-**3. 重启。** profile 的 bundle 列表是启动时组装的，不重启不会加载。
-
-## 用法
-
-打开 **设置 → Codex 登录**。
-
-![Codex 登录，未登录状态](assets/screenshot-settings.png)
-
-点按钮，选登录方式：**浏览器登录**（默认，授权页会在新标签页打开，回调落到
-`127.0.0.1:1455`）或者 **设备码**（浏览器不在这台机器上时用）。
-
-登录后卡片会显示脱敏账号、套餐和 token 有效期，而且不用刷新页面就会切过去。点退出
-登录就把凭证删掉。
-
-## 验证到什么程度
-
-- `npm test` —— 使用 0.3.0-rc.1 开发包运行 51 个用例，共六组，含安装包回归验证。
-- `stage-verify --startup-only` —— 在一次性 profile 中验证安装包启动和 RPC。
-  加上 `--browser` 后，还通过 Chromium 验证了设置页的未登录状态和可用的登录按钮。
-- 早期版本还验证过两条登录分支、真实浏览器渲染和真实 ChatGPT 授权；历史记录见
-  [VERIFICATION.md](../../docs/verification/VERIFICATION.md)。
-
-**0.3.0-rc.1 上尚未重新验证：** 真实 ChatGPT 授权、Desktop 界面。
-**仍未验证：** 向 Codex 模型发一条真实请求。
-
-## 出问题了
-
-卡片不会白屏，每一条提示都对应一个明确的原因：
-
-| 卡片显示 | 含义 |
-|---|---|
-| 「正在连接 Harness…」 | 宿主接口还没发布，约 2 秒后会放弃并报错 |
-| 「连不上 Harness 的登录服务」 | bundle 加载了，但宿主拒绝了它的 Remote contribution |
-| 「Codex 路由尚未在配置里声明」 | 缺第 1 步——卡片会把要加的 YAML 打出来 |
-| 「界面组件缺失 …」 | 宿主重命名了某个 UI primitive |
-
-真正的原因在浏览器控制台里，日志以 `[dsh-codex-oauth]` 开头，最后一条会告诉你它走
-到了哪一步。
-
-如果装完 Harness 起不来：从 profile 的 `package.json` 里把 `"dsh-codex-oauth"` 从
-`dsh.profile.bundles` 中删掉，然后重启。旧版本还可能因依赖覆盖内置服务而阻止启动，见下方升级说明。
-[INSTALL.md](../../docs/installation/INSTALL.md) 里有完整说明。
-
-## 开发
-
-```sh
-cd packages/oauth  # 从仓库根目录进入插件目录
-pnpm install --frozen-lockfile
-npm run check     # 类型检查（宿主 + 客户端）→ 构建 → 预检断言
-npm test
-```
-
-`src/` 是 TypeScript，`lib/` 和 `client/client.js` 是构建产物，两个都提交进仓库了
-——因为 `dsh.profile.bundles` 里的 bundle 一旦导入失败，整个应用都起不来。改完
-`src/` 下任何东西，跑一次 `npm run check`。
-
-### 宿主依赖与升级
-
-此版本针对 **DeepSeek Harness 0.3.0-rc.1**。客户端复用宿主的 React 19 和动态加载的
-UI 组件。Cordis、授权、凭证和远程协议声明为宿主
-peer 依赖，同时保留固定版本的开发副本，用于类型检查和独立测试。DSH 的解析器也会为
-链接安装的源码目录选择当前宿主的副本。
-Harness profile 应保持 `autoInstallPeers: false`，避免安装插件时引入覆盖宿主服务的私有副本
-（[Issue #3](https://github.com/callqh/dsh-codex-oauth/issues/3)）。
-安装包没有私有运行时依赖，也不会在安装时执行构建。
-`hoisted` 和 `isolated` 均可使用，无需更改 profile 的依赖布局。
-
-这消除了安装依赖造成的版本覆盖，但不保证未来宿主 API 变更仍然兼容。
-已安装旧版本时，更新插件后重新安装 profile 依赖，以清理锁文件中不再需要的旧包；
-不要删除其他插件明确依赖的包。Desktop 使用应用内插件管理器更新，然后手动重启。
-
-## 安全
-
-token 只留在宿主侧。凭证只存一份——harness 凭证库里 `llm-pi-ai/openai-codex` 那条
-记录，由 pi-ai 按它自己的格式写入——浏览器端只拿得到脱敏账号、套餐等级和有效期。
-完整边界见 [SECURITY.md](../../SECURITY.md)。
-
-## 许可
-
-[MIT](LICENSE)
+[安装与排错](../../docs/installation/INSTALL.md) · [安全说明](../../SECURITY.md) · [验证指南](../../docs/verification/VERIFICATION.md) · [MIT](LICENSE)

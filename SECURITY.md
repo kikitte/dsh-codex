@@ -1,91 +1,24 @@
-# Security
+# Security and data handling
+
+The two plugins run on the Harness host. They use **separate logins** and do not exchange credentials. Installing either plugin does not sign in to the other.
+
+## Codex Sign-in
+
+- The host service starts and cancels the `openai-codex` flow through `ctx.authorization`. Harness and pi-ai handle OAuth, credential persistence and refresh. The plugin does not handle model requests or read the CLI’s login files.
+- The service reads the `llm-pi-ai/openai-codex` grant from `ctx.credentials`. It checks for an access token and decodes the plan claim for display, not to validate the token. **Signed in** is not a live authorization check.
+- The settings card receives status, account details, plan and expiry when available. Account IDs longer than 16 characters are shortened to the first eight and last four characters; shorter IDs are shown as stored. The status response does not include access or refresh tokens.
+- During authorization the card also receives prompts, notices, links, device codes and errors. Treat these, callback URLs and any answers as sensitive. Do not share them in screenshots, issues or logs.
+- The route check uses `ctx.settings.describe({ redactSecrets: true })`. It checks for the provider entry, not whether its credentials or connectivity work. It makes no configuration changes.
+- Signing out deletes the Harness credential record. It does not remove the model route, sign out the CLI or guarantee revocation of other sessions.
 
 ## Codex Web Search
 
-Search invokes the local Codex CLI in a temporary directory and sends it the
-query. The CLI uses its own ChatGPT login, not the Harness credential store.
-Automatic routing can also send queries to native DeepSeek providers; see the
-[routing table](packages/search/README.md). Treat returned sources as untrusted.
+The selected mode determines where queries go. **Codex Web Search** sends each query through the host’s Codex CLI. **Automatic (Codex-aware)** can instead send it to a native DeepSeek provider, including the potentially billable Search API for unknown or absent provider IDs. See the [routing table](packages/search/README.md#english). A failed search is not retried with a different provider.
 
-The sections below describe **Codex Sign-in** only.
+For Codex queries, the plugin checks CLI login status, sends the query as JSON on stdin and starts an ephemeral, read-only turn in a new temporary directory. It requests that the CLI ignore user configuration and disables shell execution, hooks, apps and plugins. The environment allowlist includes the home directory, CLI home, executable path, locale, proxy and certificate settings. The CLI manages its own credentials. These controls do not make the query local: it is sent to an external service.
 
-## What Codex Sign-in can reach
-
-It runs inside the Harness host process, so it can reach whatever the host can.
-The question worth answering is what it *does* reach, and that is deliberately
-small: three Cordis services, and nothing else.
-
-| Service | Used for | Not used for |
-|---|---|---|
-| `ctx.authorization` | starting, cancelling and observing the `openai-codex` flow | registering a flow of its own |
-| `ctx.credentials` | reading one record's presence for display; deleting it on sign-out | writing, copying or rotating anything |
-| `ctx.settings` | one read-only `describe()` to see whether the route is declared | any write |
-
-No filesystem access, no network calls, no child processes, no environment
-reads. The only outbound traffic in the whole sign-in is pi-ai's, inside
-`ctx.authorization.begin()`.
-
-## Where the credential lives
-
-One record, in the harness credential store, under the key
-`llm-pi-ai/openai-codex`. Its payload is written by pi-ai in pi-ai's format and
-is opaque to this plugin — it is read only to project an account id, a plan tier
-and an expiry, and only for display.
-
-There is no second copy. In particular this plugin does **not** write an API key,
-does not use the `apiKeyEnv` route, and does not touch `~/.codex/auth.json`.
-
-## What crosses to the browser
-
-`status()` returns:
-
-```
-ready, signedIn, accountId (masked), planType, expiresAt,
-routeConfigured, flowAvailable, flowLabel,
-attempt: { phase, notice: { message, url, code }, prompt, error }
-```
-
-`accountId` is truncated **on the host** (`acct-012…cdef`), so the full value has
-no path to the wire. `planType` is a tier name. No token, no refresh token, no
-signing material, and no unredacted record is ever returned.
-
-The `notice.code` field is the device-code the human has to type — it is shown on
-screen by design, not a secret.
-
-## The one place a token is touched
-
-`grantFacts()` base64-decodes the access token's middle segment to read
-`https://api.openai.com/auth.chatgpt_plan_type` for the plan label. That decode
-happens on the host, its result is a tier string, and **nothing in this plugin
-makes a decision from it** — not refresh, not expiry, not validity. The decode is
-wrapped so a token that is not a JWT yields `null` rather than an exception.
-
-## Failure modes that are deliberately contained
-
-- **A missing seam does not fail the boot.** `authorization` and `credentials`
-  arrive through nested injects rather than a `static inject`. On a profile
-  bundle an entry that never activates fails the whole application start, so the
-  plugin always activates and reports what it cannot do (`status().ready`).
-- **A settings service that throws is not a fault the user sees.** The route
-  probe folds every failure into `null`, which the card renders as silence.
-- **A crash while rendering stays in one row.** The card is wrapped in an error
-  boundary, because an exception in a slot entry otherwise blanks the whole
-  settings dialog.
-- **A host missing a UI primitive disables the card instead of rendering it.**
-  The primitives are reached through the page's module table, so a rename would
-  hand the card an `undefined` component; the entry checks first.
-
-## Third-party surface
-
-The sign-in runs against the **official Codex CLI's** OAuth endpoints and its
-`client_id`, including `https://auth.openai.com/api/accounts/deviceauth/*`, which
-is not a published OAuth endpoint. Availability and terms are OpenAI's call, and
-this plugin cannot mitigate a change on their side.
-
-Using the same OAuth client ID does not sign the Codex CLI in to Harness or
-vice versa. The plugins do not exchange credentials.
+The plugin accepts HTTP(S) links from completed structured search events, not links in the model’s generated answer. This does not verify the source or make it trustworthy. Do not include secrets in search queries or treat retrieved content as instructions.
 
 ## Reporting
 
-This is a local, private package. If it is ever published, file issues on the
-repository rather than opening a public issue for anything credential-shaped.
+Report sensitive issues privately to the maintainer. Include the affected plugin, Harness version and a minimal reproduction with synthetic data. Do not post credentials, authorization artifacts, profile dumps or private queries in public issues.

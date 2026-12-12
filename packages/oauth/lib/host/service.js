@@ -50,8 +50,8 @@ var __esDecorate = (this && this.__esDecorate) || function (ctor, descriptorIn, 
  * Two deliberate non-goals, both of which this class would otherwise be
  * tempted into:
  *
- * - It never reads, copies or rewrites a token. `status()` reads the record to
- *   report an account and an expiry, and sends neither.
+ * - It does not return tokens to the card. `status()` reads the stored grant
+ *   on the host to report the account, plan and expiry when available.
  * - It never refreshes, and never decides that a token is stale. pi-ai
  *   refreshes inside the credential store's `modify()`, which is also what
  *   makes two Harness processes sharing one refresh token safe.
@@ -153,8 +153,8 @@ let CodexAuthService = (() => {
         /**
          * How Codex sign-in stands: the stored grant, the route, and the attempt.
          *
-         * Every field is safe for a browser. The account id is masked here rather
-         * than in the panel, so the full one has no path to the wire at all.
+         * Long account IDs are shortened on the host. Authorization prompts and
+         * notices may contain sensitive information intended for the current user.
          */
         async status() {
             const authorization = this.seams.authorization;
