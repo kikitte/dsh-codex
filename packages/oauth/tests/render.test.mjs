@@ -219,9 +219,18 @@ test('the card renders a sign-in button when signed out', async () => {
   assert.match(text, /signedOut/)
   assert.match(text, /signIn/)
   assert.match(text, /signInHint/)
-  assert.equal(view.buttons().length >= 1, true)
+  assert.deepEqual(view.buttons().map(button => button.textContent), ['signIn'])
   // The route warning is for a missing route only.
   assert.doesNotMatch(text, /routeMissing/)
+})
+
+test('cancelling sign-in returns to a single sign-in button', async () => {
+  const api = apiReturning(status({ attempt: { ...status().attempt, phase: 'running' } }))
+  const view = await render(await mountCard(api))
+  api.status = apiReturning(status({ attempt: { ...status().attempt, phase: 'cancelled' } })).status
+  await view.click(view.buttons().find(button => button.textContent === 'cancel'))
+  assert.match(view.text(), /cancelled/)
+  assert.deepEqual(view.buttons().map(button => button.textContent), ['signIn'])
 })
 
 test('the card renders a device code with a copy button while signing in', async () => {
@@ -508,6 +517,7 @@ test('a failed attempt shows the flow’s own message', async () => {
     attempt: { phase: 'failed', notice: null, prompt: null, error: 'Device flow timed out' },
   }))))
   assert.match(view.text(), /Device flow timed out/)
+  assert.deepEqual(view.buttons().map(button => button.textContent), ['signIn'])
 })
 
 test('a card whose host interface never appears says so instead of staying blank', async () => {
@@ -523,15 +533,28 @@ test('a card whose host interface never appears says so instead of staying blank
     })
   }
   assert.match(view.text(), /namespaceMissing/)
-  // And no sign-in control, because there is nothing behind it.
-  assert.equal(view.buttons().length, 0)
+  assert.deepEqual(view.buttons().map(button => button.textContent), ['retry'])
+  await view.click(view.buttons()[0])
+  assert.match(view.text(), /connecting/)
+  assert.doesNotMatch(view.text(), /retry|signedOut/)
 })
 
-test('a card whose host call throws renders the failure instead of blanking', async () => {
+test('retry reads status without starting authorization and clears the error on recovery', async () => {
   const api = apiReturning(status())
+  let starts = 0
+  api.signIn = async () => { starts++; return { ok: true, value: status().attempt } }
   api.status = async () => ({ ok: false, error: { message: 'transport down' } })
   const view = await render(await mountCard(api))
   assert.match(view.text(), /transport down/)
+  assert.doesNotMatch(view.text(), /checking|signedOut/)
+  assert.deepEqual(view.buttons().map(button => button.textContent), ['retry'])
+  await view.click(view.buttons()[0])
+  assert.deepEqual(view.buttons().map(button => button.textContent), ['retry'])
+  api.status = apiReturning(status()).status
+  await view.click(view.buttons()[0])
+  assert.doesNotMatch(view.text(), /transport down/)
+  assert.deepEqual(view.buttons().map(button => button.textContent), ['signIn'])
+  assert.equal(starts, 0)
 })
 
 test('the section claims one cell and the card is its whole content', async () => {

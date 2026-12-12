@@ -76,6 +76,7 @@ function phaseOf(status: CodexStatus | null): AttemptView['phase'] {
 export function CodexSignIn({ getApi, t }: CodexSignInProps): ReactElement {
   const [remote, setRemote] = useState<RemotePhase>('connecting')
   const [status, setStatus] = useState<CodexStatus | null>(null)
+  const [statusError, setStatusError] = useState<string | null>(null)
   const [flash, setFlash] = useState<Flash | null>(null)
   const [answer, setAnswer] = useState('')
   const [copied, setCopied] = useState('')
@@ -107,10 +108,17 @@ export function CodexSignIn({ getApi, t }: CodexSignInProps): ReactElement {
     if (mounted.current) setRemote('ready')
     try {
       const next = unwrap(await api.status())
-      if (mounted.current) setStatus(next)
+      if (mounted.current) {
+        setStatus(next)
+        setStatusError(null)
+      }
       return next
     } catch (error) {
-      if (mounted.current) setFlash({ tone: 'error', text: messageOf(error) })
+      if (mounted.current) {
+        // Discard stale controls. A retry that finds a running flow restarts polling.
+        setStatus(null)
+        setStatusError(messageOf(error))
+      }
       return null
     }
   }, [getApi])
@@ -184,6 +192,11 @@ export function CodexSignIn({ getApi, t }: CodexSignInProps): ReactElement {
       if (mounted.current) setBusy(false)
     }
   }, [getApi])
+
+  const retryStatus = (): void => {
+    if (remote === 'missing') setRemote('connecting')
+    else void run(reload)
+  }
 
   const start = (): void => {
     // A fresh attempt gets a fresh page: the URL differs per attempt anyway,
@@ -259,6 +272,7 @@ export function CodexSignIn({ getApi, t }: CodexSignInProps): ReactElement {
 
   const signedIn = status?.signedIn === true
   const running = phase === 'running'
+  const readFailed = remote === 'missing' || statusError !== null
   const ready = status?.ready !== false
   const canSignIn = ready && status?.flowAvailable === true
   const attempt = status?.attempt ?? null
@@ -268,15 +282,17 @@ export function CodexSignIn({ getApi, t }: CodexSignInProps): ReactElement {
       <div className={styles.head}>
         <span className={styles.title}>{t('title')}</span>
         <span className={styles.headSpacer} />
-        <StateDot state={signedIn ? 'done' : running ? 'ongoing' : 'idle'} />
-        <span className={styles.hint}>
-          {running ? t('signingIn') : signedIn ? t('signedIn') : t('signedOut')}
-        </span>
+        {remote === 'ready' && status !== null && <>
+          <StateDot state={signedIn ? 'done' : running ? 'ongoing' : 'idle'} />
+          <span className={styles.hint}>
+            {running ? t('signingIn') : signedIn ? t('signedIn') : t('signedOut')}
+          </span>
+        </>}
       </div>
 
       <div className={styles.body}>
-        {remote === 'missing'
-          ? <div className={styles.error}>{t('namespaceMissing')}</div>
+        {readFailed
+          ? <div className={styles.error} role="alert">{remote === 'missing' ? t('namespaceMissing') : statusError}</div>
           : status === null
             ? <div className={styles.hint}>{remote === 'connecting' ? t('connecting') : t('checking')}</div>
             : !ready
@@ -324,7 +340,9 @@ export function CodexSignIn({ getApi, t }: CodexSignInProps): ReactElement {
       </div>
 
       <div className={styles.actions}>
-        {!ready || remote !== 'ready' ? null : signedIn
+        {readFailed
+          ? <Button variant="ghost" size="sm" disabled={busy} onClick={retryStatus}>{t('retry')}</Button>
+          : !ready || remote !== 'ready' || status === null ? null : signedIn
           ? <Button variant="outline" size="sm" disabled={busy} onClick={signOut}>{t('signOut')}</Button>
           : running
             ? <Button variant="outline" size="sm" disabled={busy} onClick={cancel}>{t('cancel')}</Button>
@@ -339,9 +357,6 @@ export function CodexSignIn({ getApi, t }: CodexSignInProps): ReactElement {
                   {busy ? t('working') : t('signIn')}
                 </Button>
               )}
-        {!running && !signedIn && ready && remote === 'ready'
-          ? <Button variant="ghost" size="sm" disabled={busy} onClick={() => { void reload() }}>{t('retry')}</Button>
-          : null}
       </div>
     </div>
   )

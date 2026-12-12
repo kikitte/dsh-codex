@@ -172,6 +172,7 @@ window.__ModuleLoader__.load({
 		function CodexSignIn({ getApi, t }) {
 			const [remote, setRemote] = (0, react.useState)("connecting");
 			const [status, setStatus] = (0, react.useState)(null);
+			const [statusError, setStatusError] = (0, react.useState)(null);
 			const [flash, setFlash] = (0, react.useState)(null);
 			const [answer, setAnswer] = (0, react.useState)("");
 			const [copied, setCopied] = (0, react.useState)("");
@@ -197,13 +198,16 @@ window.__ModuleLoader__.load({
 				if (mounted.current) setRemote("ready");
 				try {
 					const next = unwrap(await api.status());
-					if (mounted.current) setStatus(next);
+					if (mounted.current) {
+						setStatus(next);
+						setStatusError(null);
+					}
 					return next;
 				} catch (error) {
-					if (mounted.current) setFlash({
-						tone: "error",
-						text: messageOf(error)
-					});
+					if (mounted.current) {
+						setStatus(null);
+						setStatusError(messageOf(error));
+					}
 					return null;
 				}
 			}, [getApi]);
@@ -288,6 +292,10 @@ window.__ModuleLoader__.load({
 					if (mounted.current) setBusy(false);
 				}
 			}, [getApi]);
+			const retryStatus = () => {
+				if (remote === "missing") setRemote("connecting");
+				else run(reload);
+			};
 			const start = () => {
 				opened.current = "";
 				run(async (api) => {
@@ -358,6 +366,7 @@ window.__ModuleLoader__.load({
 			]);
 			const signedIn = status?.signedIn === true;
 			const running = phase === "running";
+			const readFailed = remote === "missing" || statusError !== null;
 			const ready = status?.ready !== false;
 			const canSignIn = ready && status?.flowAvailable === true;
 			const attempt = status?.attempt ?? null;
@@ -372,19 +381,19 @@ window.__ModuleLoader__.load({
 								children: t("title")
 							}),
 							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { className: CodexSignIn_module_css_default.headSpacer }),
-							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives_client.StateDot, { state: signedIn ? "done" : running ? "ongoing" : "idle" }),
-							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+							remote === "ready" && status !== null && /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives_client.StateDot, { state: signedIn ? "done" : running ? "ongoing" : "idle" }), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
 								className: CodexSignIn_module_css_default.hint,
 								children: running ? t("signingIn") : signedIn ? t("signedIn") : t("signedOut")
-							})
+							})] })
 						]
 					}),
 					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
 						className: CodexSignIn_module_css_default.body,
 						children: [
-							remote === "missing" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+							readFailed ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
 								className: CodexSignIn_module_css_default.error,
-								children: t("namespaceMissing")
+								role: "alert",
+								children: remote === "missing" ? t("namespaceMissing") : statusError
 							}) : status === null ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
 								className: CodexSignIn_module_css_default.hint,
 								children: remote === "connecting" ? t("connecting") : t("checking")
@@ -453,9 +462,15 @@ window.__ModuleLoader__.load({
 							})
 						]
 					}),
-					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
 						className: CodexSignIn_module_css_default.actions,
-						children: [!ready || remote !== "ready" ? null : signedIn ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives_client.Button, {
+						children: readFailed ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives_client.Button, {
+							variant: "ghost",
+							size: "sm",
+							disabled: busy,
+							onClick: retryStatus,
+							children: t("retry")
+						}) : !ready || remote !== "ready" || status === null ? null : signedIn ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives_client.Button, {
 							variant: "outline",
 							size: "sm",
 							disabled: busy,
@@ -477,15 +492,7 @@ window.__ModuleLoader__.load({
 							}) : void 0,
 							onClick: start,
 							children: busy ? t("working") : t("signIn")
-						}), !running && !signedIn && ready && remote === "ready" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives_client.Button, {
-							variant: "ghost",
-							size: "sm",
-							disabled: busy,
-							onClick: () => {
-								reload();
-							},
-							children: t("retry")
-						}) : null]
+						})
 					})
 				]
 			});
