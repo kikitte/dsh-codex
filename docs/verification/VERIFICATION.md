@@ -11,7 +11,7 @@ git status --short -- packages/oauth/lib packages/oauth/client
 pnpm test
 ```
 
-`pnpm check` type-checks and builds Sign-in, validates its host and client entries, and checks the Search JavaScript syntax. The Git command should show no generated changes in a clean checkout. CI checks these outputs and runs both test suites.
+`pnpm check` type-checks and builds Sign-in, validates its host and client entries, and checks the Search JavaScript syntax. The Git command should show no generated changes in a clean checkout.
 
 `pnpm test` includes both packaging suites. Use `pnpm verify` to run only those checks. Sign-in is packed and installed with `autoInstallPeers: false` in both `hoisted` and `isolated` layouts. Search is installed separately and loaded through its bundle patch without Sign-in.
 
