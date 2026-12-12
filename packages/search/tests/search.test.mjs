@@ -5,8 +5,8 @@ import { Writable } from 'node:stream'
 import test from 'node:test'
 import { setImmediate } from 'node:timers/promises'
 import { pathToFileURL } from 'node:url'
-import { apply, automaticProvider, name } from './index.js'
-import { parseSearch, search } from './codex.js'
+import { apply, automaticProvider, name } from 'dsh-codex-search'
+import { parseSearch, search } from '../src/codex.js'
 
 const completed = { type: 'turn.completed' }
 const searched = results => ({ type: 'item.completed', item: { type: 'web_search', action: { type: 'search' }, results } })

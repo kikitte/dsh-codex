@@ -1,6 +1,6 @@
 # Codex Web Search (`dsh-codex-search`)
 
-Optional, separately installed DSH 0.3.0-rc.1 bundle. In **Plugins → Add plugin**, add this directory. In **Plugins → Web search and fetch → Web search provider**, choose a mode and **Save**. This applies to the whole profile. To undo, select your previous provider before removing the bundle. Installation does not change your selection or web fetch.
+Optional, separately installed DSH 0.3.0-rc.1 bundle. In **Plugins → Add plugin**, select `packages/search` from the local checkout, not the repository root. In **Plugins → Web search and fetch → Web search provider**, choose a mode and **Save**. This applies to the whole profile. To undo, select your previous provider before removing the bundle. Installation does not change your selection or web fetch.
 
 - **Codex Web Search** (`codex-search`) uses Codex for every search.
 - **Automatic (Codex-aware)** (`codex-search-auto`) chooses for each search using the chat provider ID, not the model name. Switching models changes the next search. Different sessions can use different backends concurrently.

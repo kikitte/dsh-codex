@@ -9,7 +9,7 @@
  */
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { grantFacts, maskAccountId } from '../lib/flow.js'
+import { grantFacts, maskAccountId } from '../lib/host/flow.js'
 
 /**
  * Build a JWT with the claims Codex actually writes, unsigned.

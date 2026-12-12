@@ -1,5 +1,9 @@
 # VERIFICATION
 
+These are historical Sign-in checks. In the workspace, run package-local
+commands from `packages/oauth`. The current host implementation is in
+`src/host`, with the wire contract in `src/shared`.
+
 ## DSH 0.3.0-rc.1 compatibility — 2026-12-12
 
 Compared the plugin with the `dsh-v0.3.0-rc.1` source tag and ran the packed

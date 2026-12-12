@@ -1,6 +1,6 @@
 # Shared host peers are also installed as development dependencies here.
 packages:
-  - .
+  - 'packages/*'
 
 nodeLinker: hoisted
 # Host package peers are supplied explicitly in the development workspace.

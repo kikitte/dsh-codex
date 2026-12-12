@@ -5,11 +5,12 @@
 # application boot — not just this plugin. An install that does not approve
 # build scripts would leave that path missing, so both artifacts ship:
 #
-#   client/client.js  the browser bundle
-#   lib/              the host entry
+#   packages/oauth/client/client.js  the browser bundle
+#   packages/oauth/lib/              the host entry
 #
-# Installation never builds or installs host services. Run `npm run check`
-# before committing a change under `src/`; it rebuilds both artifacts.
+# Installation never builds or installs host services. Run `pnpm check`
+# before committing a change under `packages/oauth/src/`; it rebuilds both artifacts.
 node_modules/
+*.tgz
 *.tsbuildinfo
 .DS_Store

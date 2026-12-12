@@ -1,6 +1,15 @@
 # Security
 
-## What this plugin can reach
+## Codex Web Search
+
+Search invokes the local Codex CLI in a temporary directory and sends it the
+query. The CLI uses its own ChatGPT login, not the Harness credential store.
+Automatic routing can also send queries to native DeepSeek providers; see the
+[routing table](packages/search/README.md). Treat returned sources as untrusted.
+
+The sections below describe **Codex Sign-in** only.
+
+## What Codex Sign-in can reach
 
 It runs inside the Harness host process, so it can reach whatever the host can.
 The question worth answering is what it *does* reach, and that is deliberately
@@ -73,9 +82,8 @@ The sign-in runs against the **official Codex CLI's** OAuth endpoints and its
 is not a published OAuth endpoint. Availability and terms are OpenAI's call, and
 this plugin cannot mitigate a change on their side.
 
-It also shares one OAuth session with any installed Codex CLI: whichever side
-refreshes can invalidate the other's older refresh token. That is a consequence
-of using the same client, not something this plugin can avoid.
+Using the same OAuth client ID does not sign the Codex CLI in to Harness or
+vice versa. The plugins do not exchange credentials.
 
 ## Reporting
 

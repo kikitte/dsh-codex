@@ -15,7 +15,7 @@ nothing calls it.
 This plugin is that call, and nothing else. It implements no OAuth, stores no
 token, and owns no refresh loop.
 
-**Codex Web Search** (`dsh-codex-search`) is an optional, independently installed plugin in the repository’s `search/` directory. It uses the local Codex CLI’s own ChatGPT login, not the one you set up here.
+**Codex Web Search** (`dsh-codex-search`) is an optional, independently installed plugin in the repository’s `packages/search/` directory. It uses the local Codex CLI’s own ChatGPT login, not the one you set up here.
 
 ## Set it up with an AI agent
 
@@ -23,8 +23,8 @@ Paste this into your Harness agent:
 
 ```text
 Install the DeepSeek Harness plugin at https://github.com/callqh/dsh-codex-oauth
-for the profile I am running, then verify it. INSTALL.md in that repository has
-the exact steps.
+from packages/oauth for the profile I am running, then verify it.
+Read docs/installation/INSTALL.en.md in that repository for the exact steps.
 
 Rules:
 - Touch only my profile under ~/.dsh/profiles/, and back up any file before you
@@ -39,7 +39,7 @@ installed, what I should see in Settings -> Codex Sign-in, and anything that
 failed, quoted verbatim.
 ```
 
-Prefer to do it yourself, or want to check its work? **[INSTALL.en.md](INSTALL.en.md)**
+Prefer to do it yourself, or want to check its work? **[INSTALL.en.md](../../docs/installation/INSTALL.en.md)**
 is the same procedure written out.
 
 ## Install
@@ -59,11 +59,7 @@ The empty value is the point: it keeps the provider's own authentication, which
 for `openai-codex` is pi-ai's ChatGPT OAuth. An `apiKeyEnv` here would replace
 that with an API key and the sign-in would stop working.
 
-**2. Install the plugin.** On Desktop use the in-app **Plugins** page. Elsewhere:
-
-```sh
-dsh plugin --profile web add github:callqh/dsh-codex-oauth
-```
+**2. Install the plugin.** Clone the repository and select `packages/oauth` in **Plugins → Add plugin**, not the repository root. For CLI instructions see the guide above.
 
 **3. Restart.** A profile's bundle list is composed at process start.
 
@@ -87,7 +83,7 @@ and it flips there without a page refresh. Sign out deletes the credential.
   disposable profiles. With `--browser`, Chromium also verified the signed-out
   card and enabled sign-in button in Settings.
 - Earlier builds also exercised both sign-in branches, browser rendering and a
-  real ChatGPT sign-in; see the dated records in [VERIFICATION.md](VERIFICATION.md).
+  real ChatGPT sign-in; see the dated records in [VERIFICATION.md](../../docs/verification/VERIFICATION.md).
 
 **Not re-tested on 0.3.0-rc.1:** real ChatGPT sign-in and the Desktop UI.
 **Not yet exercised:** a request to a Codex model.
@@ -108,13 +104,14 @@ last line it prints says how far it got.
 
 If Harness will not start after installing, remove `"dsh-codex-oauth"` from
 `dsh.profile.bundles` in the profile's `package.json` and restart — that is the
-only place this plugin can break a boot, and [INSTALL.en.md](INSTALL.en.md) has the
+only place this plugin can break a boot, and [INSTALL.en.md](../../docs/installation/INSTALL.en.md) has the
 rest.
 
 ## Development
 
 ```sh
-pnpm install
+cd packages/oauth  # from the repository root
+pnpm install --frozen-lockfile
 npm run check     # typecheck (host + client) → build → preflight assertions
 npm test
 ```
@@ -147,7 +144,7 @@ On Desktop, update through the in-app Plugin Manager, then restart manually.
 Tokens stay on the host. The credential lives in one place — the harness
 credential store, under `llm-pi-ai/openai-codex`, written by pi-ai in pi-ai's
 format — and the browser receives only a masked account, a plan tier and an
-expiry. [SECURITY.md](SECURITY.md) has the full boundary.
+expiry. [SECURITY.md](../../SECURITY.md) has the full boundary.
 
 ## License
 

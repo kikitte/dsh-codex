@@ -163,7 +163,7 @@ if (await isFile(CLIENT)) {
 // produces a different bundle on every developer's checkout. This caught a real
 // one — rolldown writes a module's id into a `//#region` comment, and the CSS
 // virtual id used to be an absolute path.
-const BUILD_OUTPUTS = [CLIENT, 'lib/index.js', 'lib/service.js', 'lib/flow.js', 'lib/route.js', 'lib/wire.js']
+const BUILD_OUTPUTS = [CLIENT, 'lib/index.js', 'lib/host/service.js', 'lib/host/flow.js', 'lib/host/route.js', 'lib/shared/wire.js']
 for (const relativePath of BUILD_OUTPUTS) {
   if (!(await isFile(relativePath))) continue
   const text = await readFile(join(root, relativePath), 'utf8')

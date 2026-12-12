@@ -1,7 +1,7 @@
 import { TypertRemoteService } from '@deepseek-ai/dsh-typert-protocol';
 import type { Context } from '@deepseek-ai/cordis';
-import type { AttemptView, CodexStatus } from './wire.ts';
-export type { AttemptPhase, AttemptView, CodexStatus, NoticeView, PromptOptionView, PromptView, } from './wire.ts';
+import type { AttemptView, CodexStatus } from '../shared/wire.ts';
+export type { AttemptPhase, AttemptView, CodexStatus, NoticeView, PromptOptionView, PromptView, } from '../shared/wire.ts';
 /**
  * The `codexAuth` Remote service.
  *

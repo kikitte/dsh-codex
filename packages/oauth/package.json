@@ -28,6 +28,7 @@
     "build:client": "tsdown",
     "check": "npm run typecheck && npm run build && node scripts/preflight.mjs",
     "test": "node --test tests/*.test.mjs",
+    "verify": "node --test tests/packaging.test.mjs",
     "stage-verify": "node scripts/stage-verify.mjs"
   },
   "dsh": {
@@ -64,10 +65,6 @@
     "screenshots.json",
     "README.md",
     "README.en.md",
-    "INSTALL.md",
-    "INSTALL.en.md",
-    "SECURITY.md",
-    "VERIFICATION.md",
     "LICENSE"
   ],
   "peerDependencies": {
@@ -98,9 +95,10 @@
   "author": "Liuqh233 <callqh@users.noreply.github.com>",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/callqh/dsh-codex-oauth.git"
+    "url": "git+https://github.com/callqh/dsh-codex-oauth.git",
+    "directory": "packages/oauth"
   },
-  "homepage": "https://github.com/callqh/dsh-codex-oauth#readme",
+  "homepage": "https://github.com/callqh/dsh-codex-oauth/tree/main/packages/oauth#readme",
   "bugs": {
     "url": "https://github.com/callqh/dsh-codex-oauth/issues"
   }

@@ -54,6 +54,9 @@ test('packed plugin keeps host peers external with Harness peer installation dis
       // Both entry points must be distributed even when builds are denied.
       assert.match(await readFile(join(installed, 'lib/index.js'), 'utf8'), /CodexAuthService/)
       assert.match(await readFile(join(installed, 'client/client.js'), 'utf8'), /window\.__ModuleLoader__\.load/)
+      for (const file of ['lib/host/service.js', 'lib/types/shared/wire.d.ts', 'icon.svg', 'locale/en.json', 'locale/zh.json', 'LICENSE']) {
+        assert.ok((await readFile(join(installed, file))).length > 0, file)
+      }
       const scope = await readdir(join(modules, '@deepseek-ai')).catch(error => {
         if (error.code === 'ENOENT') return []
         throw error

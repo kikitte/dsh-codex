@@ -29,7 +29,7 @@ import type { CredentialProvider } from '@deepseek-ai/dsh-credentials'
 import { Remote, TypertRemoteService } from '@deepseek-ai/dsh-typert-protocol'
 import type { Context } from '@deepseek-ai/cordis'
 import { FLOW_KEY, LOGIN_METHOD, grantFacts, maskAccountId } from './flow.ts'
-import type { AttemptPhase, AttemptView, CodexStatus, NoticeView, PromptView } from './wire.ts'
+import type { AttemptPhase, AttemptView, CodexStatus, NoticeView, PromptView } from '../shared/wire.ts'
 import { RouteProbe, type SettingsLike } from './route.ts'
 
 /** The Cordis service key, which is also the Remote wire namespace. */
@@ -42,7 +42,7 @@ export type {
   NoticeView,
   PromptOptionView,
   PromptView,
-} from './wire.ts'
+} from '../shared/wire.ts'
 
 /**
  * A prompt the flow is waiting on, plus the ways it can settle.

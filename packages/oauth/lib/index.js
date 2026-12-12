@@ -15,6 +15,6 @@
  *
  * @module dsh-codex-oauth
  */
-export { CodexAuthService, CodexAuthService as default } from "./service.js";
+export { CodexAuthService, CodexAuthService as default } from "./host/service.js";
 /** This plugin's own name. */
 export const name = 'codex-oauth';

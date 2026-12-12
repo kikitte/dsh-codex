@@ -10,13 +10,13 @@
 # The list is generated from those files; do not edit its READMEs by hand.
 # Requirements the CI checks, and how this plugin meets them:
 #
-#   dsh.bundle manifest  -> declared in package.json (dsh.bundle.patch)
+#   dsh.bundle manifest  -> declared in packages/oauth/package.json (dsh.bundle.patch)
 #   repo age >= 1 day    -> checked automatically against the repository
 #   dsh-plugin topic     -> set on the repository
 #   accurate description -> every claim below is verifiable in this repository
 #
-# Copy this file to data/plugins/callqh__dsh-codex-oauth.yml in that repository
-# and open a pull request. Nothing here needs to change first.
+# Before submitting, confirm the registry accepts packages in subdirectories.
+# The workspace root is not a DSH bundle.
 
 url: https://github.com/callqh/dsh-codex-oauth
 name: callqh/dsh-codex-oauth

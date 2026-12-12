@@ -1,6 +1,6 @@
 # Install and usage
 
-Step-by-step setup for **Codex Sign-in** (`dsh-codex-oauth`). The [README](README.en.md) explains
+Step-by-step setup for **Codex Sign-in** (`dsh-codex-oauth`). The [README](../../packages/oauth/README.en.md) explains
 what the plugin is and how it works; this file is only about getting it running.
 
 **Most people should start with the prompt below.** Hand it to your Harness
@@ -27,7 +27,7 @@ the work:
 ```text
 Install and set up the DeepSeek Harness plugin at
 https://github.com/callqh/dsh-codex-oauth for the profile I am running,
-then verify it. Read INSTALL.md in that repository first.
+then verify it. Read docs/installation/INSTALL.en.md first. Install only packages/oauth.
 
 Ground rules:
 - Work only on my profile under ~/.dsh/profiles/. Do not touch any other profile.
@@ -131,22 +131,21 @@ repository, so **there is no build step and nothing to approve at install time**
 
 ### Desktop → the plugin manager
 
-Open **Plugins** in the sidebar and
-install from the repository URL or a local checkout. Then continue to
+Clone the repository and select its `packages/oauth` directory under
+**Plugins → Add plugin**. The repository root is not a plugin. Keep the
+checkout in place while the plugin is linked. Then continue to
 [step 4](#4-restart).
 
 ### CLI-managed profiles → `dsh plugin add`
 
-`dsh plugin` is a passthrough to `pnpm` inside the profile, so it takes the same
-specifiers:
+From the checkout root, link the package to your profile (here `web`):
 
 ```sh
-# from GitHub
-dsh plugin --profile web add github:callqh/dsh-codex-oauth
-
-# from npm
-dsh plugin --profile web add dsh-codex-oauth
+dsh plugin --profile web add "dsh-codex-oauth@link:$PWD/packages/oauth"
 ```
+
+This forwards to `pnpm`. Check that `dsh.profile.bundles` also includes
+`dsh-codex-oauth` as shown below. Keep existing entries.
 
 ### By hand
 
@@ -168,7 +167,7 @@ Add `"dsh-codex-oauth"` to `dsh.profile.bundles`, and the dependency:
     }
   },
   "dependencies": {
-    "dsh-codex-oauth": "github:callqh/dsh-codex-oauth"
+    "dsh-codex-oauth": "link:/absolute/path/to/dsh-codex-oauth/packages/oauth"
   }
 }
 ```
@@ -187,7 +186,7 @@ quitting the application, not reloading the window.
 
 Open **Settings → Codex Sign-in**. You should see:
 
-![Codex Sign-in, not signed in](assets/screenshot-settings.png)
+![Codex Sign-in, not signed in](../../packages/oauth/assets/screenshot-settings.png)
 
 "The Codex route is not declared yet" instead means step 2 did not take effect —
 the card prints the exact YAML to add. Any other red text names what is missing.

@@ -15,7 +15,7 @@
  *
  * @module dsh-codex-oauth
  */
-export { CodexAuthService, CodexAuthService as default } from './service.ts'
+export { CodexAuthService, CodexAuthService as default } from './host/service.ts'
 export type {
   AttemptPhase,
   AttemptView,
@@ -23,7 +23,7 @@ export type {
   NoticeView,
   PromptOptionView,
   PromptView,
-} from './wire.ts'
+} from './shared/wire.ts'
 
 /** This plugin's own name. */
 export const name = 'codex-oauth'

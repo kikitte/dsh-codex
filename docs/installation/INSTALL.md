@@ -1,6 +1,6 @@
 # 安装与使用
 
-**Codex 登录**（`dsh-codex-oauth`）的完整安装步骤。[README](README.md) 讲的是这个插件是什么、
+**Codex 登录**（`dsh-codex-oauth`）的完整安装步骤。[README](../../packages/oauth/README.md) 讲的是这个插件是什么、
 怎么工作；这份文件只讲怎么把它跑起来。
 
 **多数人应该直接从下面这段提示词开始。** 把它交给你的 Harness agent，整件事它都会
@@ -25,7 +25,7 @@
 ```text
 请为我现在使用的 profile 安装并配置这个 DeepSeek Harness 插件：
 https://github.com/callqh/dsh-codex-oauth
-装完做验证。先读那个仓库里的 INSTALL.md。
+装完做验证。先读仓库里的 docs/installation/INSTALL.md，只安装 packages/oauth。
 
 硬性要求：
 - 只动 ~/.dsh/profiles/ 下我正在用的那一个 profile，不要碰其它 profile。
@@ -122,20 +122,20 @@ pi-ai 的 ChatGPT OAuth——正是登录写进去的那份授权。
 
 ### 桌面端 → 应用内插件管理器
 
-打开侧边栏的 **插件**，从仓库地址或本地目录安装。然后
+克隆仓库，在侧边栏的 **插件 → 添加插件** 中选择 `packages/oauth`，不要选择仓库根目录。
+使用链接安装时请保留本地仓库。然后
 直接跳到[第 4 步](#4-重启)。
 
 ### 由 CLI 管理的 profile → `dsh plugin add`
 
-`dsh plugin` 就是在 profile 里跑 `pnpm`，所以写法完全一样：
+在仓库根目录运行以下命令，链接到实际使用的 profile（以 `web` 为例）：
 
 ```sh
-# 从 GitHub 安装
-dsh plugin --profile web add github:callqh/dsh-codex-oauth
-
-# 从 npm 安装
-dsh plugin --profile web add dsh-codex-oauth
+dsh plugin --profile web add "dsh-codex-oauth@link:$PWD/packages/oauth"
 ```
+
+这个命令会转发给 `pnpm`。请按下方示例确认 `dsh.profile.bundles` 也包含
+`dsh-codex-oauth`，保留其它已有条目。
 
 ### 手工安装
 
@@ -156,7 +156,7 @@ cp package.json package.json.bak-$(date +%s)
     }
   },
   "dependencies": {
-    "dsh-codex-oauth": "github:callqh/dsh-codex-oauth"
+    "dsh-codex-oauth": "link:/absolute/path/to/dsh-codex-oauth/packages/oauth"
   }
 }
 ```
@@ -174,7 +174,7 @@ profile 的 bundle 列表是**进程启动时**组装的，不重启就不会加
 
 打开 **设置 → Codex 登录**，应该看到：
 
-![Codex 登录，未登录状态](assets/screenshot-settings.png)
+![Codex 登录，未登录状态](../../packages/oauth/assets/screenshot-settings.png)
 
 如果显示的是「Codex 路由尚未在配置里声明」，说明第 2 步没生效——卡片会把要加的
 那段 YAML 原样打出来。其他红字也会明确指出缺什么。见[排错](#排错)。

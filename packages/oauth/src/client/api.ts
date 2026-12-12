@@ -24,7 +24,7 @@
  *
  * @module dsh-codex-oauth/client/api
  */
-import type { AttemptView, CodexStatus } from '../wire.ts'
+import type { AttemptView, CodexStatus } from '../shared/wire.ts'
 
 /** The Remote namespace, which is the host Service key. */
 export const NAMESPACE = 'codexAuth'

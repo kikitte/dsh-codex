@@ -26,7 +26,7 @@ import {
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { NAMESPACE, unwrap, type CodexApi } from './api.ts'
 import type { MessageKey } from './locales.ts'
-import type { AttemptView, CodexStatus } from '../wire.ts'
+import type { AttemptView, CodexStatus } from '../shared/wire.ts'
 import styles from './CodexSignIn.module.css'
 
 /** How often a running attempt is re-read. Short enough to feel live. */

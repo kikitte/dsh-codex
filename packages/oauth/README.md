@@ -13,7 +13,7 @@ flow 早就注册好了，但没有任何地方去调它。
 
 这个插件就是那一行调用，仅此而已。它不实现 OAuth，不存 token，也不管刷新。
 
-**Codex 网页搜索**（`dsh-codex-search`）是仓库 `search/` 目录下的独立可选插件。它使用本机 Codex CLI 的 ChatGPT 登录状态，不使用这里的登录凭证。
+**Codex 网页搜索**（`dsh-codex-search`）是仓库 `packages/search/` 目录下的独立可选插件。它使用本机 Codex CLI 的 ChatGPT 登录状态，不使用这里的登录凭证。
 
 ## 主要流程
 
@@ -28,7 +28,7 @@ flow 早就注册好了，但没有任何地方去调它。
 ```text
 请为我现在使用的 profile 安装这个 DeepSeek Harness 插件：
 https://github.com/callqh/dsh-codex-oauth
-装完做验证。确切步骤在那个仓库的 INSTALL.md 里。
+只安装 packages/oauth，装完做验证。确切步骤在 docs/installation/INSTALL.md 里。
 
 硬性要求：
 - 只动 ~/.dsh/profiles/ 下我正在用的那一个 profile，改任何文件前先备份。
@@ -41,7 +41,7 @@ https://github.com/callqh/dsh-codex-oauth
 「设置 -> Codex 登录」里看到什么，以及任何失败的原文错误信息。
 ```
 
-想自己动手、或者要核对它干了什么，完整步骤在 **[INSTALL.md](INSTALL.md)**。
+想自己动手、或者要核对它干了什么，完整步骤在 **[INSTALL.md](../../docs/installation/INSTALL.md)**。
 
 ## 安装
 
@@ -58,11 +58,7 @@ https://github.com/callqh/dsh-codex-oauth
 值必须是空的。空值才会保留供应商自己的认证方式，而 `openai-codex` 用的就是 pi-ai 的
 ChatGPT OAuth。这里写上 `apiKeyEnv`，认证就变成 API Key 了，订阅登录随即失效。
 
-**2. 装插件。** 桌面端请用应用内的「插件」页面。其它情况：
-
-```sh
-dsh plugin --profile web add github:callqh/dsh-codex-oauth
-```
+**2. 装插件。** 克隆仓库，在「插件 → 添加插件」中选择 `packages/oauth`，不要选择仓库根目录。CLI 安装见上方指南。
 
 **3. 重启。** profile 的 bundle 列表是启动时组装的，不重启不会加载。
 
@@ -84,7 +80,7 @@ dsh plugin --profile web add github:callqh/dsh-codex-oauth
 - `stage-verify --startup-only` —— 在一次性 profile 中验证安装包启动和 RPC。
   加上 `--browser` 后，还通过 Chromium 验证了设置页的未登录状态和可用的登录按钮。
 - 早期版本还验证过两条登录分支、真实浏览器渲染和真实 ChatGPT 授权；历史记录见
-  [VERIFICATION.md](VERIFICATION.md)。
+  [VERIFICATION.md](../../docs/verification/VERIFICATION.md)。
 
 **0.3.0-rc.1 上尚未重新验证：** 真实 ChatGPT 授权、Desktop 界面。
 **仍未验证：** 向 Codex 模型发一条真实请求。
@@ -105,12 +101,13 @@ dsh plugin --profile web add github:callqh/dsh-codex-oauth
 
 如果装完 Harness 起不来：从 profile 的 `package.json` 里把 `"dsh-codex-oauth"` 从
 `dsh.profile.bundles` 中删掉，然后重启。旧版本还可能因依赖覆盖内置服务而阻止启动，见下方升级说明。
-[INSTALL.md](INSTALL.md) 里有完整说明。
+[INSTALL.md](../../docs/installation/INSTALL.md) 里有完整说明。
 
 ## 开发
 
 ```sh
-pnpm install
+cd packages/oauth  # 从仓库根目录进入插件目录
+pnpm install --frozen-lockfile
 npm run check     # 类型检查（宿主 + 客户端）→ 构建 → 预检断言
 npm test
 ```
@@ -138,7 +135,7 @@ Harness profile 应保持 `autoInstallPeers: false`，避免安装插件时引�
 
 token 只留在宿主侧。凭证只存一份——harness 凭证库里 `llm-pi-ai/openai-codex` 那条
 记录，由 pi-ai 按它自己的格式写入——浏览器端只拿得到脱敏账号、套餐等级和有效期。
-完整边界见 [SECURITY.md](SECURITY.md)。
+完整边界见 [SECURITY.md](../../SECURITY.md)。
 
 ## 许可
 
