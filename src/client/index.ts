@@ -4,7 +4,7 @@
  * ## The seat
  *
  * The card is its own `settings.section`, so it appears in the settings sidebar
- * as **Codex sign-in**.
+ * as **Codex Sign-in**.
  *
  * It was first written into `settings.models.provider-card`, the keyed slot the
  * Models page renders inside each provider row. That seat is contextually right

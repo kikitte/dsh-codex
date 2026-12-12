@@ -15,7 +15,7 @@ export const NS = 'codex-oauth'
 
 export const zh = {
   nav: 'Codex 登录',
-  title: 'OpenAI Codex',
+  title: 'Codex 登录',
   subtitle: 'ChatGPT Plus / Pro 订阅',
   signedIn: '已登录',
   signedOut: '未登录',
@@ -46,7 +46,7 @@ export const zh = {
   namespaceMissing: '连不上 Harness 的登录服务（codexAuth）。插件已加载，但主进程没有把接口挂上——请把控制台里 [dsh-codex-oauth] 开头的日志发出来。',
   working: '处理中…',
 
-  done: '登录成功。Codex 模型现在可以使用了。',
+  done: '登录成功。',
   cancelled: '已取消登录，没有产生任何凭证。',
   failed: '登录没有完成',
 
@@ -58,8 +58,8 @@ export const zh = {
 } as const
 
 export const en = {
-  nav: 'Codex sign-in',
-  title: 'OpenAI Codex',
+  nav: 'Codex Sign-in',
+  title: 'Codex Sign-in',
   subtitle: 'ChatGPT Plus / Pro subscription',
   signedIn: 'Signed in',
   signedOut: 'Not signed in',
@@ -90,7 +90,7 @@ export const en = {
   namespaceMissing: 'Cannot reach the Harness sign-in service (codexAuth). The plugin loaded, but the host did not publish the interface — please share the console lines starting with [dsh-codex-oauth].',
   working: 'Working…',
 
-  done: 'Signed in. Codex models are ready to use.',
+  done: 'Signed in.',
   cancelled: 'Sign-in cancelled. Nothing was stored.',
   failed: 'Sign-in did not finish',
 

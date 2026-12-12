@@ -1,4 +1,4 @@
-# dsh-codex-oauth
+# Codex Sign-in (`dsh-codex-oauth`)
 
 **Sign in to OpenAI Codex from DeepSeek Harness with your ChatGPT Plus/Pro subscription.**
 
@@ -14,6 +14,8 @@ nothing calls it.
 
 This plugin is that call, and nothing else. It implements no OAuth, stores no
 token, and owns no refresh loop.
+
+**Codex Web Search** (`dsh-codex-search`) is an optional, independently installed plugin in the repository’s `search/` directory. It uses the local Codex CLI’s own ChatGPT login, not the one you set up here.
 
 ## Set it up with an AI agent
 
@@ -33,7 +35,7 @@ Rules:
 - Do not restart Harness yourself. Tell me when to.
 
 Then report: the profile and version you found, what you changed, how you
-installed, what I should see in Settings -> Codex sign-in, and anything that
+installed, what I should see in Settings -> Codex Sign-in, and anything that
 failed, quoted verbatim.
 ```
 
@@ -67,9 +69,9 @@ dsh plugin --profile web add github:callqh/dsh-codex-oauth
 
 ## Use
 
-Open **Settings → Codex sign-in**.
+Open **Settings → Codex Sign-in**.
 
-![Codex sign-in, not signed in](assets/screenshot-settings.png)
+![Codex Sign-in, not signed in](assets/screenshot-settings.png)
 
 Press the button and pick a login method: **Browser login** (default — the page
 opens in a new tab, the callback lands on `127.0.0.1:1455`) or **Device code**

@@ -9,7 +9,7 @@
     "dsh": "0.3.0-rc.1",
     "node": "^24.22.3 || >=26.13.1"
   },
-  "description": "Sign in to OpenAI Codex from DeepSeek Harness with a ChatGPT Plus/Pro subscription, by driving the authorization flow llm-pi-ai already registers.",
+  "description": "Sign in to Codex models in DeepSeek Harness with ChatGPT Plus or Pro. No API key or Codex CLI required.",
   "keywords": [
     "deepseek",
     "harness",
@@ -47,6 +47,8 @@
       "default": "./lib/index.js"
     },
     "./client": "./client/client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
     "./cordis.patch.yml": "./cordis.patch.yml",
     "./package.json": "./package.json"
   },
@@ -56,6 +58,8 @@
     "client",
     "scripts",
     "assets",
+    "locale",
+    "icon.svg",
     "cordis.patch.yml",
     "screenshots.json",
     "README.md",

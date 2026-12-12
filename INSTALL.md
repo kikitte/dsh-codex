@@ -1,6 +1,6 @@
 # 安装与使用
 
-**dsh-codex-oauth** 的完整安装步骤。[README](README.md) 讲的是这个插件是什么、
+**Codex 登录**（`dsh-codex-oauth`）的完整安装步骤。[README](README.md) 讲的是这个插件是什么、
 怎么工作；这份文件只讲怎么把它跑起来。
 
 **多数人应该直接从下面这段提示词开始。** 把它交给你的 Harness agent，整件事它都会

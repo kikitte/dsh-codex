@@ -1,4 +1,4 @@
-# dsh-codex-oauth
+# Codex 登录 (`dsh-codex-oauth`)
 
 **在 DeepSeek Harness 里用 ChatGPT Plus / Pro 订阅登录 OpenAI Codex。**
 
@@ -12,6 +12,8 @@ Harness 其实已经把 Codex 该有的都带上了：OAuth 流程、token 刷�
 flow 早就注册好了，但没有任何地方去调它。
 
 这个插件就是那一行调用，仅此而已。它不实现 OAuth，不存 token，也不管刷新。
+
+**Codex 网页搜索**（`dsh-codex-search`）是仓库 `search/` 目录下的独立可选插件。它使用本机 Codex CLI 的 ChatGPT 登录状态，不使用这里的登录凭证。
 
 ## 主要流程
 

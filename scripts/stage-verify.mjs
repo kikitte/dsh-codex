@@ -285,7 +285,7 @@ async function browserProbe(url, check, screenshotPath) {
       await page.getByRole('button', { name: /^(Account menu|账号菜单)$/ }).click({ timeout: 5000 })
       await page.getByRole('menuitem', { name: /^(Settings|设置)$/ }).click({ timeout: 5000 })
     }
-    const tab = dialog.getByRole('button', { name: /^(Codex sign-in|Codex 登录)$/ })
+    const tab = dialog.getByRole('button', { name: /^(Codex Sign-in|Codex 登录)$/ })
     await tab.waitFor({ timeout: 5000 }).catch(() => {})
     check('the section appears in the settings nav', await tab.isVisible(), 'no Codex entry in the sidebar')
     if (!await tab.isVisible()) return

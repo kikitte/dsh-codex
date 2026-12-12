@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Codex 登录",
+    "description": "在「设置 → Codex 登录」中使用 ChatGPT Plus 或 Pro 订阅登录，即可在 Harness 中使用 Codex 模型。无需 API 密钥或 Codex CLI。"
+  }
+}

@@ -1,6 +1,6 @@
 # Install and usage
 
-Step-by-step setup for **dsh-codex-oauth**. The [README](README.en.md) explains
+Step-by-step setup for **Codex Sign-in** (`dsh-codex-oauth`). The [README](README.en.md) explains
 what the plugin is and how it works; this file is only about getting it running.
 
 **Most people should start with the prompt below.** Hand it to your Harness
@@ -44,7 +44,7 @@ When you are done, report:
 1. which profile and which Harness version you found;
 2. whether the route was already declared, and exactly what you changed;
 3. how you installed the plugin, with the exact command or action;
-4. what I should see in Settings -> Codex sign-in;
+4. what I should see in Settings -> Codex Sign-in;
 5. anything that failed, quoted verbatim.
 ```
 
@@ -185,9 +185,9 @@ quitting the application, not reloading the window.
 
 ## 5. Check the card
 
-Open **Settings → Codex sign-in**. You should see:
+Open **Settings → Codex Sign-in**. You should see:
 
-![Codex sign-in, not signed in](assets/screenshot-settings.png)
+![Codex Sign-in, not signed in](assets/screenshot-settings.png)
 
 "The Codex route is not declared yet" instead means step 2 did not take effect —
 the card prints the exact YAML to add. Any other red text names what is missing.

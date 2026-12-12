@@ -189,6 +189,13 @@ test('the card takes its own settings section', async () => {
   assert.equal(registered.options.locale, 'codex-oauth')
   assert.equal(typeof registered.options.label, 'function')
   assert.equal(typeof registered.options.inject, 'function')
+  const { dictionaries } = record.dictionaries.find(entry => entry.namespace === 'codex-oauth')
+  for (const [locale, title] of [['en', 'Codex Sign-in'], ['zh', 'Codex 登录']]) {
+    const { meta } = JSON.parse(await readFile(join(root, 'locale', `${locale}.json`), 'utf8'))
+    assert.equal(meta.title, title)
+    assert.equal(dictionaries[locale].nav, title)
+    assert.equal(dictionaries[locale].title, title)
+  }
 })
 
 test('the section component renders the card inside the error boundary', async () => {

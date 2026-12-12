@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Codex Web Search",
+    "description": "Run codex login on the Harness host to sign in with ChatGPT in Codex CLI. Under Plugins → Web search and fetch, choose Automatic (Codex-aware) for Codex chats only or Codex Web Search for all chats, then save."
+  }
+}
