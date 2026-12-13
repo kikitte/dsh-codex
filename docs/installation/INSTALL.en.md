@@ -4,11 +4,15 @@ English | [中文](INSTALL.md)
 
 Both plugins target **DeepSeek Harness 0.3.0-rc.1**. Install either or both. Search alone needs no Codex model route; Sign-in alone needs no Codex CLI.
 
-## Choose the package directory
+## Install both plugins from GitHub
 
-1. Keep a local copy of the [repository](https://github.com/callqh/dsh-codex-oauth) on the Harness host. Check your active profile and Harness version. For CLI installations, run `dsh --version`.
-2. In **Plugins → Add plugin** for that profile, select the local directory below. The repository root is not a plugin. Neither package needs an install-time build.
-3. Confirm the plugin is enabled. Restart if the plugin manager requests it. A linked installation uses the files in place, so keep the checkout at that path.
+1. Check the active profile and Harness version (`dsh --version` for CLI installations). If switching from standalone plugins, remove those installations first. Before removing Search, save another search provider.
+2. Open **Plugins → Add plugin**, paste `https://github.com/kikitte/dsh-codex` and click **Install**. The `dsh-codex` bundle includes both plugins. No build is needed.
+3. Confirm both entries are enabled. Restart only if prompted. Configure Sign-in and Search separately below; installation does not sign you in or change your search provider.
+
+## Install from a local checkout
+
+Clone the [repository](https://github.com/kikitte/dsh-codex) on the Harness host. In **Plugins → Add plugin**, enter the absolute path to the repository root for both plugins, or to a directory below for just one. Keep linked directories in place. Do not install a standalone plugin alongside the combined bundle: they use the same entry IDs.
 
 | Goal | Directory | Where to go next |
 | --- | --- | --- |
@@ -64,6 +68,7 @@ dsh plugin --profile web add "dsh-codex-search@link:$PWD/packages/search"
 
 ## Troubleshooting and removal
 
+- **Combined bundle:** Removing `dsh-codex` removes both plugins. Follow the steps for Sign-in and Search below before removing it. To keep just one plugin, reinstall that directory separately.
 - **Missing settings:** Check the version, active profile, linked directory and enabled state. If `codexAuth` is unreachable, check that the host loaded the Sign-in service. Redact authorization details before sharing diagnostics.
 - **Sign-in works but search is missing:** The plugins use separate credentials. Check the selected search provider, the chat provider and its credentials. For Codex, verify the Harness process can find `codex`.
 - **Remove Sign-in:** To also delete the Harness Codex credential, sign out on the card first. Removing the plugin does not delete the model route.

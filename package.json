@@ -1,12 +1,45 @@
 {
   "name": "dsh-codex",
+  "version": "0.1.0",
   "private": true,
-  "engines": { "node": "^24.22.3 || >=26.13.1", "pnpm": "12.x" },
+  "type": "module",
+  "license": "MIT",
+  "description": "Codex Sign-in and Codex Web Search for DeepSeek Harness.",
+  "repository": "github:kikitte/dsh-codex",
+  "engines": { "dsh": "0.3.0-rc.1", "node": "^24.22.3 || >=26.13.1", "pnpm": "12.x" },
+  "dsh": {
+    "bundle": {
+      "patch": ["./packages/oauth/cordis.patch.yml", "./packages/search/cordis.patch.yml"]
+    }
+  },
+  "exports": {
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./packages/oauth/icon.svg"
+  },
+  "files": [
+    "locale/*.json",
+    "packages/*/package.json",
+    "packages/*/cordis.patch.yml",
+    "packages/*/locale/*.json",
+    "packages/*/icon.svg",
+    "packages/*/LICENSE",
+    "packages/oauth/lib",
+    "packages/oauth/client",
+    "packages/search/src",
+    "README.en.md"
+  ],
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "~4.2.0",
+    "@deepseek-ai/dsh-authorization": "0.3.0-rc.1",
+    "@deepseek-ai/dsh-credentials": "0.3.0-rc.1",
+    "@deepseek-ai/dsh-typert-protocol": "0.3.0-rc.1"
+  },
   "scripts": {
     "build": "pnpm -r run build",
     "check": "pnpm -r run check",
-    "test": "pnpm -r run test",
-    "verify": "pnpm -r run verify",
+    "test": "pnpm -r run test && node --test tests/bundle.test.mjs",
+    "verify": "pnpm -r run verify && node --test tests/bundle.test.mjs",
     "stage-verify": "pnpm --filter dsh-codex-oauth run stage-verify"
   }
 }

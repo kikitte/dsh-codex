@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Codex Sign-in and Web Search",
+    "description": "Use ChatGPT Plus or Pro for Codex models under Settings → Codex Sign-in. For web search, sign in separately with Codex CLI on the Harness host and choose a provider under Web search and fetch."
+  }
+}

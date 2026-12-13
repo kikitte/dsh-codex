@@ -1,6 +1,6 @@
 # Verify the Codex plugins
 
-Run from the workspace root with Node.js 24.22.3 and pnpm 12. Both package manifests target DeepSeek Harness **0.3.0-rc.1**.
+Run from the workspace root with Node.js 24.22.3 and pnpm 12. The combined bundle and both standalone packages target DeepSeek Harness **0.3.0-rc.1**.
 
 ## Workspace checks
 
@@ -13,7 +13,9 @@ pnpm test
 
 `pnpm check` type-checks and builds Sign-in, validates its host and client entries, and checks the Search JavaScript syntax. The Git command should show no generated changes in a clean checkout.
 
-`pnpm test` includes both packaging suites. Use `pnpm verify` to run only those checks. Sign-in is packed and installed with `autoInstallPeers: false` in both `hoisted` and `isolated` layouts. Search is installed separately and loaded through its bundle patch without Sign-in.
+`pnpm test` includes all three packaging suites. Use `pnpm verify` to run only those checks. Sign-in is packed and installed with `autoInstallPeers: false` in both `hoisted` and `isolated` layouts. Search is installed separately and loaded through its bundle patch without Sign-in.
+
+The root archive reuses both standalone patches. With `DSH_INSTALL_DIR` set as below, `node --test tests/bundle.test.mjs` also boots the installed bundle in an isolated DSH context and checks the Sign-in service, both search providers and the Sign-in browser module. It does not use your active profile or start a server.
 
 ## Search runtime contract
 

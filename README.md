@@ -11,7 +11,13 @@
 
 ## 安装
 
-在运行 Harness 的主机上克隆仓库，在 **插件 → 添加插件** 中选择对应的本地目录。**不要添加仓库根目录**，它是开发工作区。安装时不需要构建。链接安装后请保留本地目录。
+要**一次安装两个插件**，打开 **插件 → 添加插件**，粘贴以下地址，点击 **安装**：
+
+```text
+https://github.com/kikitte/dsh-codex
+```
+
+无需构建。若已单独安装其中任一插件，请先卸载单独安装的版本，避免重复注册。若**只安装一个插件**，请在运行 Harness 的主机上克隆仓库，输入下方对应目录的绝对路径。链接安装后请保留该目录。
 
 - `packages/oauth`：确认 `openai-codex` 路由已声明，再打开 **设置 → Codex 登录**。
 - `packages/search`：在 **插件 → 网页搜索与获取 → 网页搜索提供方** 中选择 **Codex Web Search** 或 **Automatic (Codex-aware)** 并保存。后者会将未匹配到 Codex 或 DeepSeek 官方、账号路由的请求交给可能收费的 DeepSeek Search API。
@@ -20,7 +26,7 @@
 
 ```text
 请为当前 profile 安装 Codex 登录。
-阅读 https://github.com/callqh/dsh-codex-oauth 中的 docs/installation/INSTALL.md，
+阅读 https://github.com/kikitte/dsh-codex 中的 docs/installation/INSTALL.md，
 核对版本，只安装指定插件对应的子目录。修改配置前先备份，保留已有设置。
 不要代我登录、填写 API Key、切换搜索提供方或重启。请确认插件已启用，并告诉我下一步操作。
 ```
@@ -32,8 +38,8 @@
 ```sh
 pnpm install --frozen-lockfile --ignore-scripts
 pnpm check    # 类型检查、构建、预检及搜索插件语法检查
-pnpm test     # 运行两个插件的测试，包含打包测试
-pnpm verify   # 只验证独立安装包
+pnpm test     # 运行两个插件和组合包的测试
+pnpm verify   # 只验证组合包和两个独立安装包
 ```
 
 `pnpm build` 重建登录插件已提交的产物；搜索插件直接运行 JavaScript。用 `pnpm --filter dsh-codex-search test` 单独测试一个插件。设置 `DSH_INSTALL_DIR` 为 DSH CLI 安装目录可启用 WebRuntime 集成测试。

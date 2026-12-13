@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Codex 登录与网页搜索",
+    "description": "在「设置 → Codex 登录」中使用 ChatGPT Plus 或 Pro 订阅访问 Codex 模型。如需网页搜索，请在 Harness 主机上单独登录 Codex CLI，并在「网页搜索与获取」中选择搜索提供方。"
+  }
+}
