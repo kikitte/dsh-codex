@@ -10,7 +10,7 @@
   },
   "type": "module",
   "description": "Search the web with your ChatGPT plan through the local Codex CLI, for Codex chats or all chats.",
-  "engines": { "dsh": "0.3.0-rc.1", "node": "^24.22.3 || >=26.13.1" },
+  "engines": { "dsh": "^0.3.0-rc.2", "node": "^24.22.3 || >=26.13.1" },
   "dsh": { "bundle": { "patch": "./cordis.patch.yml" } },
   "exports": {
     ".": "./src/index.js",

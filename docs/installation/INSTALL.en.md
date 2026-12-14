@@ -2,7 +2,7 @@
 
 English | [中文](INSTALL.md)
 
-Both plugins target **DeepSeek Harness 0.3.0-rc.1**. Install either or both. Search alone needs no Codex model route; Sign-in alone needs no Codex CLI.
+Both plugins target **DeepSeek Harness `^0.3.0-rc.2`**. Install either or both. Search alone needs no Codex model route; Sign-in alone needs no Codex CLI.
 
 ## Install both plugins from GitHub
 

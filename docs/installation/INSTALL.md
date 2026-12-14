@@ -2,7 +2,7 @@
 
 [English](INSTALL.en.md) | 中文
 
-这两个插件适用于 **DeepSeek Harness 0.3.0-rc.1**，可以单独安装。只想用 Codex 搜索时，不需要配置 Codex 模型路由；只想使用模型时，不需要安装 Codex CLI。
+这两个插件适用于 **DeepSeek Harness `^0.3.0-rc.2`**，可以单独安装。只想用 Codex 搜索时，不需要配置 Codex 模型路由；只想使用模型时，不需要安装 Codex CLI。
 
 ## 从 GitHub 一次安装两个插件
 

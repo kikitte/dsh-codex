@@ -2,7 +2,7 @@
 
 [English](README.en.md) | 中文
 
-在 **DeepSeek Harness 0.3.0-rc.1** 中用 ChatGPT Plus 或 Pro 订阅登录 Codex。无需 API Key，也无需 Codex CLI。此插件不会登录 Codex CLI 或启用网页搜索。
+在 **DeepSeek Harness `^0.3.0-rc.2`** 中用 ChatGPT Plus 或 Pro 订阅登录 Codex。无需 API Key，也无需 Codex CLI。此插件不会登录 Codex CLI 或启用网页搜索。
 
 ## 开始使用
 

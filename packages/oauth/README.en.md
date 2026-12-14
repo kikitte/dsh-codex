@@ -2,7 +2,7 @@
 
 English | [中文](README.md)
 
-Sign in to Codex in **DeepSeek Harness 0.3.0-rc.1** with a ChatGPT Plus or Pro subscription. No API key or Codex CLI is required. This plugin does not sign in to Codex CLI or enable web search.
+Sign in to Codex in **DeepSeek Harness `^0.3.0-rc.2`** with a ChatGPT Plus or Pro subscription. No API key or Codex CLI is required. This plugin does not sign in to Codex CLI or enable web search.
 
 ## Get started
 

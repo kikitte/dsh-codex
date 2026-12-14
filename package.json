@@ -6,7 +6,7 @@
   "license": "MIT",
   "description": "Codex Sign-in and Codex Web Search for DeepSeek Harness.",
   "repository": "github:kikitte/dsh-codex",
-  "engines": { "dsh": "0.3.0-rc.1", "node": "^24.22.3 || >=26.13.1", "pnpm": "12.x" },
+  "engines": { "dsh": "^0.3.0-rc.2", "node": "^24.22.3 || >=26.13.1", "pnpm": "12.x" },
   "dsh": {
     "bundle": {
       "patch": ["./packages/oauth/cordis.patch.yml", "./packages/search/cordis.patch.yml"]
@@ -31,9 +31,9 @@
   ],
   "peerDependencies": {
     "@deepseek-ai/cordis": "~4.2.0",
-    "@deepseek-ai/dsh-authorization": "0.3.0-rc.1",
-    "@deepseek-ai/dsh-credentials": "0.3.0-rc.1",
-    "@deepseek-ai/dsh-typert-protocol": "0.3.0-rc.1"
+    "@deepseek-ai/dsh-authorization": "^0.3.0-rc.2",
+    "@deepseek-ai/dsh-credentials": "^0.3.0-rc.2",
+    "@deepseek-ai/dsh-typert-protocol": "^0.3.0-rc.2"
   },
   "scripts": {
     "build": "pnpm -r run build",

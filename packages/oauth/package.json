@@ -6,7 +6,7 @@
   "types": "lib/types/index.d.ts",
   "license": "MIT",
   "engines": {
-    "dsh": "0.3.0-rc.1",
+    "dsh": "^0.3.0-rc.2",
     "node": "^24.22.3 || >=26.13.1"
   },
   "description": "Sign in to Codex models in DeepSeek Harness with ChatGPT Plus or Pro. No API key or Codex CLI required.",
@@ -69,19 +69,19 @@
   ],
   "peerDependencies": {
     "@deepseek-ai/cordis": "~4.2.0",
-    "@deepseek-ai/dsh-authorization": "0.3.0-rc.1",
-    "@deepseek-ai/dsh-credentials": "0.3.0-rc.1",
-    "@deepseek-ai/dsh-typert-protocol": "0.3.0-rc.1"
+    "@deepseek-ai/dsh-authorization": "^0.3.0-rc.2",
+    "@deepseek-ai/dsh-credentials": "^0.3.0-rc.2",
+    "@deepseek-ai/dsh-typert-protocol": "^0.3.0-rc.2"
   },
   "devDependencies": {
     "@deepseek-ai/cordis": "4.2.0",
-    "@deepseek-ai/dsh-authorization": "0.3.0-rc.1",
-    "@deepseek-ai/dsh-client-ui-primitives": "0.3.0-rc.1",
-    "@deepseek-ai/dsh-credentials": "0.3.0-rc.1",
-    "@deepseek-ai/dsh-error": "0.3.0-rc.1",
-    "@deepseek-ai/dsh-launch-environment": "0.3.0-rc.1",
-    "@deepseek-ai/dsh-typert-protocol": "0.3.0-rc.1",
-    "@deepseek-ai/dsh-typert-registry": "0.3.0-rc.1",
+    "@deepseek-ai/dsh-authorization": "0.3.0-rc.2",
+    "@deepseek-ai/dsh-client-ui-primitives": "0.3.0-rc.2",
+    "@deepseek-ai/dsh-credentials": "0.3.0-rc.2",
+    "@deepseek-ai/dsh-error": "0.3.0-rc.2",
+    "@deepseek-ai/dsh-launch-environment": "0.3.0-rc.2",
+    "@deepseek-ai/dsh-typert-protocol": "0.3.0-rc.2",
+    "@deepseek-ai/dsh-typert-registry": "0.3.0-rc.2",
     "@types/node": "^24.10.1",
     "@types/react": "~19.3",
     "jsdom": "^29.1.1",

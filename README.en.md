@@ -2,7 +2,7 @@
 
 English | [中文](README.md)
 
-Install either plugin or both. They use separate logins. Both packages require **DeepSeek Harness 0.3.0-rc.1**.
+Install either plugin or both. They use separate logins. Both packages require **DeepSeek Harness `^0.3.0-rc.2`**.
 
 | Plugin | Purpose | Requirements |
 | --- | --- | --- |

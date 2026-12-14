@@ -4,7 +4,7 @@
 
 ## 中文
 
-为 **DeepSeek Harness 0.3.0-rc.1** 的 `web_search` 提供两种搜索模式。插件不更改网页获取方式，也不依赖 Codex 登录插件。
+为 **DeepSeek Harness `^0.3.0-rc.2`** 的 `web_search` 提供两种搜索模式。插件不更改网页获取方式，也不依赖 Codex 登录插件。
 
 1. 在运行 Harness 的主机上，使用同一系统用户执行 `codex login`，选择 ChatGPT。`codex login status` 应显示 `Logged in using ChatGPT`。仅使用 API Key 登录不适用。
 2. 在 **插件 → 添加插件** 中选择本地仓库的 `packages/search` 目录。
@@ -24,7 +24,7 @@
 
 ## English
 
-This plugin provides two `web_search` modes for **DeepSeek Harness 0.3.0-rc.1**. It does not change web fetch or require the Sign-in plugin.
+This plugin provides two `web_search` modes for **DeepSeek Harness `^0.3.0-rc.2`**. It does not change web fetch or require the Sign-in plugin.
 
 1. On the Harness host, run `codex login` as the same system user and choose ChatGPT. `codex login status` must report `Logged in using ChatGPT`. API-key-only login does not qualify.
 2. In **Plugins → Add plugin**, select `packages/search` in the local checkout.

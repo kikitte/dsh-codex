@@ -1,6 +1,6 @@
 # Verify the Codex plugins
 
-Run from the workspace root with Node.js 24.22.3 and pnpm 12. The combined bundle and both standalone packages target DeepSeek Harness **0.3.0-rc.1**.
+Run from the workspace root with Node.js 24.22.3 and pnpm 12. The combined bundle and both standalone packages are tested against DeepSeek Harness **0.3.0-rc.2**.
 
 ## Workspace checks
 
