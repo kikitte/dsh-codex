@@ -9,11 +9,12 @@ import { fileURLToPath } from 'node:url'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 
-test('DSH host peers and installed development SDKs target the same release', async () => {
+test('DSH host peers support rc.2 and the development SDKs target rc.3', async () => {
   const manifest = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'))
+  assert.equal(manifest.engines.dsh, '^0.3.0-rc.2')
   for (const [id, version] of Object.entries(manifest.devDependencies)) {
     if (!id.startsWith('@deepseek-ai/dsh-')) continue
-    assert.equal(manifest.engines.dsh, `^${version}`, `${id}: DSH range must start at the tested SDK`)
+    assert.equal(version, '0.3.0-rc.3', `${id}: expected the tested DSH SDK`)
     const installed = JSON.parse(await readFile(new URL(import.meta.resolve(`${id}/package.json`)), 'utf8'))
     assert.equal(installed.version, version, `${id}: reinstall development dependencies before testing`)
     if (Object.hasOwn(manifest.peerDependencies, id)) {
